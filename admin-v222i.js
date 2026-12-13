@@ -369,7 +369,7 @@
    (push-send: FCM status + the push_enabled switch). Demo (offline) keeps the old pages. */
 (function () {
   "use strict";
-  var FN = "https://ztniuyeovcdspbmobvip.supabase.co/functions/v1/";
+  var FN = "https://gbkammdluulczowcergu.supabase.co/functions/v1/";
   function live() { return !!(window.RB && !RB.isDemo() && RB.session && RB.client); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
   function when(iso) { try { return new Date(iso).toLocaleString("en-AU", { timeZone: "Australia/Perth", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + " (Perth)"; } catch (e) { return ""; } }
