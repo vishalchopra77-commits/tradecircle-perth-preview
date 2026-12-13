@@ -27,7 +27,7 @@
     D.loading = true;
     try {
       var r = await Promise.all([
-        db().from("profiles").select("id,first_name,last_name,trade,business,status,role,created_at,approved_at,country,state,city,regions,bio,available_for_swap,reviews_received_count,reviews_given_count"),
+        db().from("profiles").select("id,first_name,last_name,trade,business,status,role,created_at,approved_at,country,state,city,suburb,regions,bio,available_for_swap,reviews_received_count,reviews_given_count"),
         db().from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,created_at,done_at").order("created_at", { ascending: false }).limit(500),
         db().from("review_swaps").select("id,requester_id,recipient_id,mode,note,status,created_at,updated_at").order("created_at", { ascending: false }).limit(500),
         db().from("facebook_friends").select("id,from_member_id,to_member_id,status,created_at,updated_at").order("updated_at", { ascending: false }).limit(500),
@@ -313,7 +313,7 @@
     var lastAct = ev[0] ? ev[0].t : null;
     function tile(num, label, hint) { return '<div class="mi-tile"><b>' + num + '</b><span>' + label + "</span>" + (hint ? "<em>" + hint + "</em>" : "") + "</div>"; }
     var regions = (p.regions || []).join(", ");
-    var where = [p.city, p.state ? String(p.state).toUpperCase() : "", country(id)].filter(function (x) { return x && x !== "…"; }).join(" · ");
+    var where = [p.suburb || p.city, p.state ? String(p.state).toUpperCase() : "", country(id)].filter(function (x) { return x && x !== "…"; }).join(" · ");
     var rec = ev.slice(0, 5).map(function (e) { return "<li><span>" + when(e.t) + "</span>" + esc(e.text) + "</li>"; }).join("");
     return '<div class="mi">' +
       '<div class="mi-top"><div><h4>Where</h4><p>' + esc(where || "Not set") + (regions ? "<br><small>Areas: " + esc(regions) + "</small>" : "") + "</p></div>" +
