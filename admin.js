@@ -265,12 +265,20 @@
   function pendingCount() {
     return requests.filter(function (r) { return r.status === "pending"; }).length;
   }
-  function bars(data, alt) {
-    var max = Math.max.apply(null, data.values.concat([1]));
-    return '<div class="bars">' + data.labels.map(function (lab, i) {
-      var h = Math.round((data.values[i] / max) * 110);
-      return '<div class="bar-col"><div class="bar' + (alt ? " alt" : "") + '" style="height:' + h + 'px" title="' + data.values[i] + '"></div><span>' + esc(lab) + "</span></div>";
-    }).join("") + "</div>";
+  function bars(data, alt, unit) {
+    var vals = data.values, n = vals.length, max = Math.max.apply(null, vals.concat([1]));
+    var total = vals.reduce(function (s, v) { return s + v; }, 0);
+    var last = vals[n - 1] || 0, prev = n > 1 ? vals[n - 2] : 0, best = Math.max.apply(null, vals.concat([0]));
+    var bi = vals.indexOf(best), diff = last - prev;
+    var trend = diff === 0 ? "same as last week" : (diff > 0 ? "up " + diff : "down " + Math.abs(diff)) + " on last week";
+    var stats = '<div class="chart-stats"><div><b>' + total + "</b><span>Total, last " + n + " weeks</span></div><div><b>" + last + "</b><span>This week · " + trend + "</span></div><div><b>" + (best > 0 ? best : "-") + "</b><span>" + (best > 0 ? "Best week · " + esc(data.labels[bi]) : "Best week") + "</span></div></div>";
+    var grid = '<i class="gl" style="bottom:21px"></i><i class="gl" style="bottom:76px"><em>' + Math.round(max / 2 * 10) / 10 + '</em></i><i class="gl" style="bottom:131px"><em>' + max + "</em></i>";
+    var cols = data.labels.map(function (lab, i) {
+      var v = vals[i], h = v ? Math.max(6, Math.round((v / max) * 110)) : 3;
+      return '<div class="bar-col' + (i === n - 1 ? " now" : "") + (v === 0 ? " zero" : "") + '"><b class="bar-val">' + v + '</b><div class="bar' + (alt ? " alt" : "") + '" style="height:' + h + 'px" title="Week of ' + esc(lab) + ": " + v + " " + (unit || "") + '"></div><span>' + esc(lab) + "</span></div>";
+    }).join("");
+    var empty = total === 0 ? '<p class="chart-empty">Nothing yet in this period.</p>' : "";
+    return stats + '<div class="bars-wrap">' + grid + '<div class="bars">' + cols + "</div></div>" + empty + '<p class="chart-foot">Each bar is one week, labelled by the Monday it starts. The last bar is the current week.</p>';
   }
   function panel(title, sub, extra, body) {
     return '<section class="panel"><div class="panel-h"><div><h2>' + title + "</h2>" + (sub ? '<p class="panel-sub">' + sub + "</p>" : "") + "</div>" + (extra || "") + "</div>" + body + "</section>";
@@ -335,8 +343,8 @@
     if (page === "dashboard") {
       return kpis() +
         '<div class="dash-grid">' +
-          '<section class="chart-card"><div class="panel-h"><div><h2>Members joined</h2><p class="panel-sub">' + (window.__rbKpi ? "Weekly sign-ups (live)" : "Fictional weekly sign-ups") + '</p></div></div>' + bars(memberWeeks) + "</section>" +
-          '<section class="chart-card"><div class="panel-h"><div><h2>Recommendation alerts</h2><p class="panel-sub">' + (window.__rbKpi ? "Weekly alerts approved (live)" : "Fictional weekly alerts sent") + '</p></div></div>' + bars(alertWeeks, true) + "</section>" +
+          '<section class="chart-card"><div class="panel-h"><div><h2>Members joined</h2><p class="panel-sub">' + (window.__rbKpi ? "Weekly sign-ups (live)" : "Fictional weekly sign-ups") + '</p></div></div>' + bars(memberWeeks, false, "members joined") + "</section>" +
+          '<section class="chart-card"><div class="panel-h"><div><h2>Recommendation alerts</h2><p class="panel-sub">' + (window.__rbKpi ? "Weekly alerts approved (live)" : "Fictional weekly alerts sent") + '</p></div></div>' + bars(alertWeeks, true, "alerts approved") + "</section>" +
         "</div>" +
         '<div class="dash-grid">' +
           panel("Recent profile requests", "Approve or decline from here", '<button class="btn btn-ghost btn-sm" data-page="requests">' + I.requests + "<span>View all</span></button>", requestRows(requests, true)) +
