@@ -272,20 +272,60 @@
     if (parts.length > 1 && (!t || parts[0].toLowerCase() === t.toLowerCase())) return parts.slice(1).join(" · ");
     return b;
   }
-  function bars(data, alt, unit) {
+  function bars(data, alt, unit, o) {
+    o = o || {}; var per = o.per || "week";
     var vals = data.values, n = vals.length, max = Math.max.apply(null, vals.concat([1]));
     var total = vals.reduce(function (s, v) { return s + v; }, 0);
     var last = vals[n - 1] || 0, prev = n > 1 ? vals[n - 2] : 0, best = Math.max.apply(null, vals.concat([0]));
     var bi = vals.indexOf(best), diff = last - prev;
-    var trend = diff === 0 ? "same as last week" : (diff > 0 ? "up " + diff : "down " + Math.abs(diff)) + " on last week";
-    var stats = '<div class="chart-stats"><div><b>' + total + "</b><span>Total, last " + n + " weeks</span></div><div><b>" + last + "</b><span>This week · " + trend + "</span></div><div><b>" + (best > 0 ? best : "-") + "</b><span>" + (best > 0 ? "Best week · " + esc(data.labels[bi]) : "Best week") + "</span></div></div>";
+    var cur = per === "day" ? "Today" : per === "month" ? "This month" : "This week", lastP = per === "day" ? "yesterday" : "last " + per;
+    var trend = diff === 0 ? "same as " + lastP : (diff > 0 ? "up " + diff : "down " + Math.abs(diff)) + " on " + lastP;
+    var stats = '<div class="chart-stats"><div><b>' + total + "</b><span>Total, " + esc(o.rangeText || ("last " + n + " weeks")) + "</span></div><div><b>" + last + "</b><span>" + cur + " · " + trend + "</span></div><div><b>" + (best > 0 ? best : "-") + "</b><span>" + (best > 0 ? "Best " + per + " · " + esc(data.labels[bi]) : "Best " + per) + "</span></div></div>";
     var grid = '<i class="gl" style="bottom:21px"></i><i class="gl" style="bottom:76px"><em>' + Math.round(max / 2 * 10) / 10 + '</em></i><i class="gl" style="bottom:131px"><em>' + max + "</em></i>";
+    var dense = n > 14, vdense = n > 24, step = n > 40 ? 8 : n > 24 ? 4 : n > 14 ? 2 : 1;
     var cols = data.labels.map(function (lab, i) {
-      var v = vals[i], h = v ? Math.max(6, Math.round((v / max) * 110)) : 3;
-      return '<div class="bar-col' + (i === n - 1 ? " now" : "") + (v === 0 ? " zero" : "") + '"><b class="bar-val">' + v + '</b><div class="bar' + (alt ? " alt" : "") + '" style="height:' + h + 'px" title="Week of ' + esc(lab) + ": " + v + " " + (unit || "") + '"></div><span>' + esc(lab) + "</span></div>";
+      var v = vals[i], h = v ? Math.max(6, Math.round((v / max) * 110)) : 3, showLab = (n - 1 - i) % step === 0;
+      return '<div class="bar-col' + (i === n - 1 ? " now" : "") + (v === 0 ? " zero" : "") + '"><b class="bar-val">' + (vdense && !v ? "" : v) + '</b><div class="bar' + (alt ? " alt" : "") + '" style="height:' + h + 'px" title="' + esc(lab) + ": " + v + " " + (unit || "") + '"></div><span>' + (showLab ? esc(lab) : "&nbsp;") + "</span></div>";
     }).join("");
-    var empty = total === 0 ? '<p class="chart-empty">Nothing yet in this period.</p>' : "";
-    return stats + '<div class="bars-wrap">' + grid + '<div class="bars">' + cols + "</div></div>" + empty + '<p class="chart-foot">Each bar is one week, labelled by the Monday it starts. The last bar is the current week.</p>';
+    var empty = total === 0 ? '<p class="chart-empty">Nothing in this period.</p>' : "";
+    var foot = per === "month" ? "Each bar is one calendar month. The last bar is this month so far." : per === "day" ? "Each bar is one day. The last bar is today." : "Each bar is a 7-day period starting on the date shown. The last bar is the most recent 7 days.";
+    return stats + '<div class="bars-wrap' + (dense ? " dense" : "") + '">' + grid + '<div class="bars">' + cols + "</div></div>" + empty + '<p class="chart-foot">' + foot + "</p>";
+  }
+  var CF = window.__rbChartF = window.__rbChartF || { range: "6w", group: "week", trade: "" };
+  var RANGES = { "6w": ["6 weeks", 42], "12w": ["12 weeks", 84], "6m": ["6 months", 183], "12m": ["12 months", 365], all: ["All time", 0] };
+  function pday(d) { try { return d.toLocaleDateString("en-AU", { timeZone: "Australia/Perth", day: "numeric", month: "short" }); } catch (e) { return ""; } }
+  function pmonth(d) { try { return d.toLocaleDateString("en-AU", { timeZone: "Australia/Perth", month: "short", year: "2-digit" }); } catch (e) { return ""; } }
+  function chartSeries(events) {
+    var now = new Date(), DAY = 864e5, rg = RANGES[CF.range] || RANGES["6w"], days = rg[1];
+    var pool = events.filter(function (e) { return !CF.trade || String(e.trade || "").toLowerCase() === CF.trade.toLowerCase(); });
+    if (!days) { var first = pool.reduce(function (m, e) { var t = new Date(e.t).getTime(); return t < m ? t : m; }, Date.now()); days = Math.max(42, Math.min(1100, Math.ceil((Date.now() - first) / DAY) + 1)); }
+    var group = CF.group; if (group === "day" && days > 62) group = "week";
+    var labels = [], values = [], i;
+    if (group === "month") {
+      var nm = Math.max(1, Math.round(days / 30.4)); if (nm > 36) nm = 36;
+      for (i = nm - 1; i >= 0; i--) { var d0 = new Date(now.getFullYear(), now.getMonth() - i, 1); labels.push(pmonth(d0)); values.push(0); }
+      pool.forEach(function (e) { var t = new Date(e.t), k = (now.getFullYear() - t.getFullYear()) * 12 + (now.getMonth() - t.getMonth()); if (k >= 0 && k < nm) values[nm - 1 - k]++; });
+      return { labels: labels, values: values, per: "month", rangeText: nm + " months" };
+    }
+    var len = group === "day" ? DAY : 7 * DAY, nb = Math.max(1, Math.ceil(days / (len / DAY)));
+    for (i = nb - 1; i >= 0; i--) { labels.push(pday(new Date(now.getTime() - i * len - (group === "day" ? 0 : 6 * DAY)))); values.push(0); }
+    pool.forEach(function (e) { var k = Math.floor((now.getTime() - new Date(e.t).getTime()) / len); if (k >= 0 && k < nb) values[nb - 1 - k]++; });
+    return { labels: labels, values: values, per: group, rangeText: group === "day" ? nb + " days" : nb + " weeks" };
+  }
+  function chartFilters() {
+    var raw = window.__rbChartData; if (!raw) return "";
+    var seg = function (k, opts) { return '<div class="cf-seg">' + opts.map(function (o) { return '<button type="button" class="cf-b' + (CF[k] === o[0] ? " on" : "") + '" data-cf-k="' + k + '" data-cf-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>"; };
+    var trades = {}; raw.members.concat(raw.alerts).forEach(function (e) { if (e.trade) trades[String(e.trade)] = 1; });
+    var sel = '<select class="cf-sel" id="cfTrade"><option value="">All trades</option>' + Object.keys(trades).sort().map(function (t) { return '<option value="' + esc(t) + '"' + (CF.trade.toLowerCase() === t.toLowerCase() ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("") + "</select>";
+    return '<div class="chart-filters"><div><label>Period</label>' + seg("range", [["6w", "6 weeks"], ["12w", "12 weeks"], ["6m", "6 months"], ["12m", "12 months"], ["all", "All time"]]) + "</div><div><label>Group by</label>" + seg("group", [["day", "Day"], ["week", "Week"], ["month", "Month"]]) + "</div><div><label>Trade</label>" + sel + '</div><button type="button" class="cf-reset" data-cf-reset="1">Reset</button></div>';
+  }
+  function chartCards() {
+    var raw = window.__rbChartData;
+    if (!raw) return '<section class="chart-card"><div class="panel-h"><div><h2>Members joined</h2><p class="panel-sub">' + (window.__rbKpi ? "Weekly sign-ups (live)" : "Fictional weekly sign-ups") + '</p></div></div>' + bars(memberWeeks, false, "members joined") + "</section>" +
+      '<section class="chart-card"><div class="panel-h"><div><h2>Recommendation alerts</h2><p class="panel-sub">' + (window.__rbKpi ? "Weekly alerts approved (live)" : "Fictional weekly alerts sent") + '</p></div></div>' + bars(alertWeeks, true, "alerts approved") + "</section>";
+    var m = chartSeries(raw.members), al = chartSeries(raw.alerts), nice = { week: "Weekly", day: "Daily", month: "Monthly" };
+    return '<section class="chart-card"><div class="panel-h"><div><h2>Members joined</h2><p class="panel-sub">' + nice[m.per] + " sign-ups (live)" + (CF.trade ? " · " + esc(CF.trade) : "") + '</p></div></div>' + bars(m, false, "members joined", m) + "</section>" +
+      '<section class="chart-card"><div class="panel-h"><div><h2>Recommendation alerts</h2><p class="panel-sub">' + nice[al.per] + " alerts approved (live)" + (CF.trade ? " · " + esc(CF.trade) : "") + '</p></div></div>' + bars(al, true, "alerts approved", al) + "</section>";
   }
   function panel(title, sub, extra, body) {
     return '<section class="panel"><div class="panel-h"><div><h2>' + title + "</h2>" + (sub ? '<p class="panel-sub">' + sub + "</p>" : "") + "</div>" + (extra || "") + "</div>" + body + "</section>";
@@ -348,10 +388,9 @@
     /* v2.2.2 b16 (QA sweep): Google Reviews, Vouches, Facebook friends, full member page — admin-v222i.js */
     if (window.TC222iAdmin && TC222iAdmin.pageHTML) { var x222 = TC222iAdmin.pageHTML(page, selectedMem); if (x222 != null) return x222; }
     if (page === "dashboard") {
-      return kpis() +
+      return kpis() + chartFilters() +
         '<div class="dash-grid">' +
-          '<section class="chart-card"><div class="panel-h"><div><h2>Members joined</h2><p class="panel-sub">' + (window.__rbKpi ? "Weekly sign-ups (live)" : "Fictional weekly sign-ups") + '</p></div></div>' + bars(memberWeeks, false, "members joined") + "</section>" +
-          '<section class="chart-card"><div class="panel-h"><div><h2>Recommendation alerts</h2><p class="panel-sub">' + (window.__rbKpi ? "Weekly alerts approved (live)" : "Fictional weekly alerts sent") + '</p></div></div>' + bars(alertWeeks, true, "alerts approved") + "</section>" +
+          chartCards() +
         "</div>" +
         '<div class="dash-grid">' +
           panel("Recent profile requests", "Approve or decline from here", '<button class="btn btn-ghost btn-sm" data-page="requests">' + I.requests + "<span>View all</span></button>", requestRows(requests, true)) +
