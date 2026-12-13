@@ -376,10 +376,10 @@
       });
       return panel("Members", members.length + (window.__rbKpi ? " members (live)" : " members in this fictional circle"), "",
         '<div class="search"><input id="memSearch" type="search" placeholder="Search by name, trade or area" value="' + esc(q) + '"><select id="memFilter"><option value="">All statuses</option><option>active</option><option>suspended</option></select></div>' +
-        (list.length ? '<table><thead><tr><th>Member</th><th>Trade</th><th>Areas</th><th>Joined</th><th>Status</th><th>Intro</th><th></th></tr></thead><tbody>' +
+        (list.length ? '<table><thead><tr><th class="mem-tg"></th><th>Member</th><th>Trade</th><th>Country</th><th>Areas</th><th>Joined</th><th>Status</th><th>Intro</th><th></th></tr></thead><tbody>' +
           list.map(function (m) {
             var intro = (m.introWatched != null ? m.introWatched : (window.TCTutorials && TCTutorials.introWatched(m.id))) ? "✓" : "✗"; /* v2.2.2 b16 QA #5: profiles.intro_watched */
-            return "<tr><td data-label=\"Member\">" + who(m.name, m.business) + '</td><td data-label="Trade">' + esc(m.trade) + '</td><td data-label="Areas">' + esc(m.areas) + '</td><td data-label="Joined">' + esc(m.joined) + '</td><td data-label="Status">' + badge(m.status) + '</td><td data-label="Intro">' + intro + '</td><td data-label=""><div class="row-actions">' +
+            return "<tr class=\"mem-row\" data-mem-row=\"" + esc(m.id) + "\"><td class=\"mem-tg\"><button type=\"button\" class=\"mem-tog\" data-mem-toggle=\"" + esc(m.id) + "\" aria-expanded=\"false\" aria-label=\"Show details\" title=\"Show details\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg></button></td><td data-label=\"Member\">" + who(m.name, m.business) + '</td><td data-label="Trade">' + esc(m.trade) + '</td><td data-label="Country">' + esc((window.TC222iAdmin && TC222iAdmin.country) ? TC222iAdmin.country(m.id) : "") + '</td><td data-label="Areas">' + esc(m.areas) + '</td><td data-label="Joined">' + esc(m.joined) + '</td><td data-label="Status">' + badge(m.status) + '</td><td data-label="Intro">' + intro + '</td><td data-label=""><div class="row-actions">' +
               icoBtn("edit-mem", m.id, "more", I.edit, "Edit") +
               icoBtn("suspend", m.id, m.status === "active" ? "no" : "ok", m.status === "active" ? I.x : I.check, m.status === "active" ? "Suspend" : "Reactivate") +
               "</div></td></tr>";
