@@ -240,7 +240,7 @@
     if (watchAuth.done || !RB.client) return; watchAuth.done = true;
     RB.client.auth.onAuthStateChange(function (event, s) {
       if (event === "SIGNED_OUT" && !RB.isDemo()) { liveOn = false; }
-      if ((event === "TOKEN_REFRESHED" || event === "SIGNED_IN") && s && !RB.isDemo() && liveOn) softHydrate();
+      /* auto refresh off */
     });
   }
   function demoBanner() {
