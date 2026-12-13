@@ -52,3 +52,28 @@ tr.rb-cm-hidden td[data-label="Actions"] { opacity: 1; }
 .bar-col span { font-size: 11px; }
 .chart-empty { text-align: center; margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
 .chart-foot { margin: 10px 0 0; font-size: 11px; color: #8a95a8; font-weight: 600; }
+
+/* Members: expandable rows + country */
+th.mem-tg, td.mem-tg { width: 40px; padding-right: 0; }
+.mem-tog { width: 30px; height: 30px; border: 0; border-radius: 9px; background: #F1F5FB; color: #3b4a66; display: grid; place-items: center; cursor: pointer; }
+.mem-tog:hover { background: #E3ECF8; }
+.mem-tog svg { transition: transform .15s ease; }
+.mem-tog[aria-expanded="true"] svg { transform: rotate(90deg); }
+tr.mem-row.open > td { background: #F8FAFD; }
+tr.mem-detail > td { background: #F8FAFD; padding: 4px 16px 18px 56px !important; border-top: 0; }
+.mi h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #6b778c; font-weight: 800; }
+.mi p { margin: 0; font-size: 14px; line-height: 1.5; }
+.mi small { color: #6b778c; font-weight: 600; }
+.mi-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.mi-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+.mi-tile { background: #fff; border: 1px solid #E6ECF5; border-radius: 12px; padding: 10px 12px; }
+.mi-tile b { display: block; font-size: 22px; line-height: 1.1; color: #14203a; }
+.mi-tile span { display: block; font-size: 12px; font-weight: 700; color: #3b4a66; margin-top: 2px; }
+.mi-tile em { display: block; font-style: normal; font-size: 11px; font-weight: 600; color: #6b778c; margin-top: 2px; }
+.mi-list { list-style: none; margin: 0; padding: 0; }
+.mi-list li { padding: 7px 0; border-top: 1px solid #EDF1F7; font-size: 13px; font-weight: 600; color: #1b2438; }
+.mi-list li:first-child { border-top: 0; }
+.mi-list li span { display: inline-block; min-width: 118px; margin-right: 8px; font-size: 12px; font-weight: 700; color: #6b778c; }
+.mi-none { color: #6b778c !important; font-size: 13px !important; }
+.mi-foot { margin-top: 10px !important; font-size: 11px !important; color: #8a95a8; font-weight: 600; }
+@media (max-width: 760px) { .mi-top { grid-template-columns: 1fr; } tr.mem-detail > td { padding-left: 16px !important; } .mi-list li span { display: block; } }
