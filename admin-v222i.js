@@ -278,10 +278,10 @@
     if (!subscribed) {
       subscribed = true;
       ["google_reviews", "review_swaps", "facebook_friends", "facebook_vouches", "support_messages", "member_reports", "feature_requests"].forEach(function (tbl) {
-        RB.client.channel("rb-admin-v222i-" + tbl + "-" + Date.now()).on("postgres_changes", { event: "*", schema: "public", table: tbl }, function () { setTimeout(load, 300); }).subscribe();
+        RB.client.channel("rb-admin-v222i-" + tbl + "-" + Date.now()).on("postgres_changes", { event: "*", schema: "public", table: tbl }, function () { /* auto refresh off */ }).subscribe();
       });
     }
-    if (!D.loaded || Date.now() - last > 30000) { last = Date.now(); load(); }
+    if (!D.loaded) { last = Date.now(); load(); } /* auto refresh off: use the refresh icon */
   }, 1500);
 
   root.TC222iAdmin = { pageHTML: pageHTML, navCount: navCount, when: when, load: load, data: D };
