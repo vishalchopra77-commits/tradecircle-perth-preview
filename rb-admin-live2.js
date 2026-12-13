@@ -336,7 +336,7 @@
   function start() {
     if (started || !live()) return; started = true;
     ["facebook_queue", "member_reports", "chat_messages", "support_messages", "feature_requests", "app_settings", "notifications", "facebook_vouches"].forEach(function (t) {
-      try { db().channel("rb2a-" + t).on("postgres_changes", { event: "*", schema: "public", table: t }, function () { clearTimeout(start._t); start._t = setTimeout(refresh, 400); }).subscribe(); } catch (e) {}
+      try { db().channel("rb2a-" + t).on("postgres_changes", { event: "*", schema: "public", table: t }, function () { /* auto refresh off: reload the page to see new data */ }).subscribe(); } catch (e) {}
     });
     refresh();
   }
