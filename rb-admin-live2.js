@@ -436,7 +436,7 @@
     b.onclick = function () {
       b.classList.add("spin"); b.disabled = true;
       var jobs = []; try { if (window.__rbSoftHydrate) jobs.push(window.__rbSoftHydrate()); } catch (e) {}
-      try { jobs.push(refresh()); } catch (e) {}
+      try { jobs.push(refresh()); } catch (e) {} try { if (window.TC222iAdmin && TC222iAdmin.load) jobs.push(TC222iAdmin.load()); } catch (e) {}
       Promise.all(jobs).catch(function () {}).then(function () { setTimeout(function () { b.classList.remove("spin"); b.disabled = false; }, 900); });
     };
     bell.parentNode.insertBefore(b, bell);
