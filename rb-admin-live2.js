@@ -83,6 +83,10 @@
     var mw = A().memberWeeks, aw = A().alertWeeks;
     if (mw) { fill(mw.labels, labels); fill(mw.values, mv); }
     if (aw) { fill(aw.labels, labels); fill(aw.values, av); }
+    root.__rbChartData = {
+      members: (profiles || []).filter(function (p) { return p.role !== "admin" && p.created_at; }).map(function (p) { return { t: p.created_at, trade: p.trade || "" }; }),
+      alerts: approved.map(function (r) { return { t: r.approved_at || r.created_at, trade: r.trade || "" }; })
+    };
     var pendingWeek = (profiles || []).filter(function (p) { return p.status === "pending" && now - new Date(p.created_at).getTime() < wk; }).length;
     var joinedMonth = (profiles || []).filter(function (p) { return p.status === "approved" && p.role !== "admin" && now - new Date(p.approved_at || p.created_at).getTime() < 30 * 864e5; }).length;
     root.__rbKpi = { alertsWeek: av[5], alertsTrend: (av[5] - av[4] >= 0 ? "+" : "") + (av[5] - av[4]) + " vs last week", pendingTrend: "+" + pendingWeek + " this week", membersTrend: "+" + joinedMonth + " this month", queueTrend: q.length ? "Next: " + nameOf(q[0].member_id) : "No one waiting" };
