@@ -341,6 +341,16 @@
     tr.parentNode.insertBefore(row, tr.nextSibling); b.setAttribute("aria-expanded", "true"); tr.classList.add("open");
   }, true);
 
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-cf-k],[data-cf-reset]"); if (!b) return;
+    var F = root.__rbChartF = root.__rbChartF || { range: "6w", group: "week", trade: "" };
+    if (b.hasAttribute("data-cf-reset")) { F.range = "6w"; F.group = "week"; F.trade = ""; } else F[b.getAttribute("data-cf-k")] = b.getAttribute("data-cf-v");
+    if (A().paint) A().paint();
+  });
+  document.addEventListener("change", function (e) {
+    if (!e.target || e.target.id !== "cfTrade") return;
+    var F = root.__rbChartF = root.__rbChartF || { range: "6w", group: "week", trade: "" }; F.trade = e.target.value; if (A().paint) A().paint();
+  });
   root.TC222iAdmin = { country: country, memberInfo: memberInfo, pageHTML: pageHTML, navCount: navCount, when: when, load: load, data: D };
 })(window);
 
