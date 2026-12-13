@@ -41,6 +41,8 @@
           business: p.business,
           trade: p.trade,
           areas: p.areas,
+          country: p.country,
+          state: p.state,
           phone: p.phone,
           email: p.email,
           status: p.status === "rejected" ? "declined" : p.status,
