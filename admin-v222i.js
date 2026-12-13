@@ -27,7 +27,7 @@
     D.loading = true;
     try {
       var r = await Promise.all([
-        db().from("profiles").select("id,first_name,last_name,trade,business,status,role,created_at,approved_at,state,city,regions,bio,available_for_swap,reviews_received_count,reviews_given_count"),
+        db().from("profiles").select("id,first_name,last_name,trade,business,status,role,created_at,approved_at,country,state,city,regions,bio,available_for_swap,reviews_received_count,reviews_given_count"),
         db().from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,created_at,done_at").order("created_at", { ascending: false }).limit(500),
         db().from("review_swaps").select("id,requester_id,recipient_id,mode,note,status,created_at,updated_at").order("created_at", { ascending: false }).limit(500),
         db().from("facebook_friends").select("id,from_member_id,to_member_id,status,created_at,updated_at").order("updated_at", { ascending: false }).limit(500),
@@ -289,6 +289,7 @@
   var AU = { wa: 1, nsw: 1, vic: 1, qld: 1, sa: 1, tas: 1, act: 1, nt: 1 };
   function country(id) {
     var p = D.byId[id]; if (!p) return D.loaded ? "" : "…";
+    if (p.country) return p.country;
     var s = String(p.state || "").toLowerCase().trim();
     if (!s) return "Not set";
     if (AU[s]) return "Australia";
