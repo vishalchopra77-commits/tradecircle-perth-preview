@@ -265,6 +265,13 @@
   function pendingCount() {
     return requests.filter(function (r) { return r.status === "pending"; }).length;
   }
+  function bizOnly(b, t) {
+    b = String(b == null ? "" : b).trim(); t = String(t == null ? "" : t).trim();
+    if (!b) return "";
+    var parts = b.split(/\s+[·•|]\s+/);
+    if (parts.length > 1 && (!t || parts[0].toLowerCase() === t.toLowerCase())) return parts.slice(1).join(" · ");
+    return b;
+  }
   function bars(data, alt, unit) {
     var vals = data.values, n = vals.length, max = Math.max.apply(null, vals.concat([1]));
     var total = vals.reduce(function (s, v) { return s + v; }, 0);
@@ -379,7 +386,7 @@
         (list.length ? '<table><thead><tr><th class="mem-tg"></th><th>Member</th><th>Trade</th><th>Country</th><th>Areas</th><th>Joined</th><th>Status</th><th>Intro</th><th></th></tr></thead><tbody>' +
           list.map(function (m) {
             var intro = (m.introWatched != null ? m.introWatched : (window.TCTutorials && TCTutorials.introWatched(m.id))) ? "✓" : "✗"; /* v2.2.2 b16 QA #5: profiles.intro_watched */
-            return "<tr class=\"mem-row\" data-mem-row=\"" + esc(m.id) + "\"><td class=\"mem-tg\"><button type=\"button\" class=\"mem-tog\" data-mem-toggle=\"" + esc(m.id) + "\" aria-expanded=\"false\" aria-label=\"Show details\" title=\"Show details\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg></button></td><td data-label=\"Member\">" + who(m.name, m.business) + '</td><td data-label="Trade">' + esc(m.trade) + '</td><td data-label="Country">' + esc((window.TC222iAdmin && TC222iAdmin.country) ? TC222iAdmin.country(m.id) : "") + '</td><td data-label="Areas">' + esc(m.areas) + '</td><td data-label="Joined">' + esc(m.joined) + '</td><td data-label="Status">' + badge(m.status) + '</td><td data-label="Intro">' + intro + '</td><td data-label=""><div class="row-actions">' +
+            return "<tr class=\"mem-row\" data-mem-row=\"" + esc(m.id) + "\"><td class=\"mem-tg\"><button type=\"button\" class=\"mem-tog\" data-mem-toggle=\"" + esc(m.id) + "\" aria-expanded=\"false\" aria-label=\"Show details\" title=\"Show details\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg></button></td><td data-label=\"Member\">" + who(m.name, bizOnly(m.business, m.trade)) + '</td><td data-label="Trade">' + esc(m.trade) + '</td><td data-label="Country">' + esc((window.TC222iAdmin && TC222iAdmin.country) ? TC222iAdmin.country(m.id) : "") + '</td><td data-label="Areas">' + esc(m.areas) + '</td><td data-label="Joined">' + esc(m.joined) + '</td><td data-label="Status">' + badge(m.status) + '</td><td data-label="Intro">' + intro + '</td><td data-label=""><div class="row-actions">' +
               icoBtn("edit-mem", m.id, "more", I.edit, "Edit") +
               icoBtn("suspend", m.id, m.status === "active" ? "no" : "ok", m.status === "active" ? I.x : I.check, m.status === "active" ? "Suspend" : "Reactivate") +
               "</div></td></tr>";
