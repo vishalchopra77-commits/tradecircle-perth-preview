@@ -14,7 +14,7 @@
   var PROFILE_COLS = "id,first_name,last_name,business,trade,state,city,regions,status,role,intro_watched," +
     "rec_share,facebook,page,website,profile_url,bio,color,created_at,updated_at,approved_at,approved_by," +
     "trade_slug,suburb,tagline,goal,services,referral_partners,google_business_url,years_in_business,licences," +
-    "avatar_path,cover_path,available_for_swap,swap_paused_on,reviews_received_count,reviews_given_count,archived_at,extras";
+    "avatar_path,cover_path,available_for_swap,swap_paused_on,reviews_received_count,reviews_given_count,archived_at,extras,country";
 
   function cfg() { return root.RBConfig || {}; }
   function ready() { return !!(client && cfg().url && cfg().anonKey); }
@@ -65,6 +65,8 @@
       regions: row.regions || [],
       areas: (row.regions || []).join(", "),
       state: row.state,
+      country: row.country || "",
+      suburb: row.suburb || "",
       city: row.city,
       status: row.status,
       role: row.role,
