@@ -232,7 +232,7 @@
         RB.client.channel("rb-admin-" + tbl + "-" + Date.now()).on("postgres_changes", { event: "*", schema: "public", table: tbl }, kick).subscribe();
       } catch (e) { console.warn("RB admin listen", tbl, e); }
     });
-    setInterval(function () { if (RB.session && !RB.isDemo() && document.visibilityState === "visible") softHydrate(); }, 20000);
+    setInterval(function () { if (RB.session && !RB.isDemo() && document.visibilityState === "visible") softHydrate(); }, 60000);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && RB.session) softHydrate(); });
   }
   function watchAuth() {
