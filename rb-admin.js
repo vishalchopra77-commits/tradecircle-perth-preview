@@ -223,6 +223,7 @@
       hydrating = false; if (hydrateAgain) { hydrateAgain = false; softHydrate(); }
     });
   }
+  window.__rbSoftHydrate = softHydrate;
   function startLive() {
     if (liveOn || !RB.session || RB.isDemo()) return;
     liveOn = true;
