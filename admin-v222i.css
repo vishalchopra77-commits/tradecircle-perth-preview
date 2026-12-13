@@ -29,3 +29,8 @@ tr.rb-cm-hidden td[data-label="Actions"] { opacity: 1; }
 .notif-panel .notif-item > div:last-child { min-width: 0; flex: 1; text-align: left; }
 .notif-panel .notif-item p { margin: 0 0 3px; font-size: 14px; font-weight: 600; line-height: 1.35; color: #1b2438; text-align: left; }
 .notif-panel .notif-item span { display: block; font-size: 12px; font-weight: 600; color: #6b778c; text-align: left; }
+
+/* Manual refresh button */
+#refreshBtn { margin-right: 8px; }
+#refreshBtn.spin svg { animation: rbspin .8s linear infinite; }
+@keyframes rbspin { to { transform: rotate(360deg); } }
