@@ -91,3 +91,17 @@ tr.mem-detail > td { background: #F8FAFD; padding: 4px 16px 18px 56px !important
 .bars-wrap.dense .bar-val { font-size: 10px; }
 .bars-wrap.dense .bar-col span { font-size: 10px; white-space: nowrap; overflow: visible; }
 .bars-wrap.dense .bar { max-width: 18px; }
+
+/* Members list on phones: compact two-column cards */
+@media (max-width: 900px) {
+  tr.mem-row { position: relative; display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 14px 14px 12px; }
+  tr.mem-row > td { display: block; padding: 0 !important; border: 0 !important; min-width: 0; }
+  tr.mem-row > td.mem-tg { position: absolute; top: 10px; right: 10px; z-index: 1; width: auto; }
+  tr.mem-row > td[data-label="Member"], tr.mem-row > td[data-label="Areas"], tr.mem-row > td:last-child { grid-column: 1 / -1; }
+  tr.mem-row > td[data-label="Member"] { padding-right: 46px !important; }
+  tr.mem-row > td[data-label="Member"]::before { display: none !important; }
+  tr.mem-row > td[data-label]::before { font-size: 11px; letter-spacing: .04em; margin-bottom: 2px; }
+  tr.mem-row > td:last-child { display: flex !important; gap: 8px; }
+  .search { flex-wrap: wrap; }
+  .search input, .search select { flex: 1 1 100%; min-width: 0; }
+}
