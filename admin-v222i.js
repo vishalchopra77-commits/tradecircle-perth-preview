@@ -27,7 +27,7 @@
     D.loading = true;
     try {
       var r = await Promise.all([
-        db().from("profiles").select("id,first_name,last_name,trade,business,status,role,created_at,approved_at"),
+        db().from("profiles").select("id,first_name,last_name,trade,business,status,role,created_at,approved_at,state,city,regions,bio,available_for_swap,reviews_received_count,reviews_given_count"),
         db().from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,created_at,done_at").order("created_at", { ascending: false }).limit(500),
         db().from("review_swaps").select("id,requester_id,recipient_id,mode,note,status,created_at,updated_at").order("created_at", { ascending: false }).limit(500),
         db().from("facebook_friends").select("id,from_member_id,to_member_id,status,created_at,updated_at").order("updated_at", { ascending: false }).limit(500),
@@ -284,7 +284,63 @@
     if (!D.loaded) { last = Date.now(); load(); } /* auto refresh off: use the refresh icon */
   }, 1500);
 
-  root.TC222iAdmin = { pageHTML: pageHTML, navCount: navCount, when: when, load: load, data: D };
+
+  /* ---------- members page: country + expandable activity ---------- */
+  var AU = { wa: 1, nsw: 1, vic: 1, qld: 1, sa: 1, tas: 1, act: 1, nt: 1 };
+  function country(id) {
+    var p = D.byId[id]; if (!p) return D.loaded ? "" : "…";
+    var s = String(p.state || "").toLowerCase().trim();
+    if (!s) return "Not set";
+    if (AU[s]) return "Australia";
+    return "Overseas (" + s.toUpperCase() + ")";
+  }
+  function memberInfo(id) {
+    var p = D.byId[id] || {}, n = function (arr) { return arr.length; };
+    var gGiven = D.reviews.filter(function (r) { return r.from_member_id === id; }), gGot = D.reviews.filter(function (r) { return r.to_member_id === id; });
+    var done = function (arr) { return arr.filter(function (r) { return r.status === "done"; }); }, open = function (arr) { return arr.filter(function (r) { return r.status === "requested"; }); };
+    var swSent = D.swaps.filter(function (s) { return s.requester_id === id; }), swGot = D.swaps.filter(function (s) { return s.recipient_id === id; });
+    var vOut = D.vouches.filter(function (x) { return x.from_member_id === id; }), vIn = D.vouches.filter(function (x) { return x.to_member_id === id; });
+    var fr = D.friends.filter(function (x) { return (x.from_member_id === id || x.to_member_id === id) && x.status === "accepted"; });
+    var watched = D.watched.filter(function (x) { return x.member_id === id; });
+    var q = D.queue.filter(function (x) { return x.member_id === id; })[0];
+    var ev = [];
+    gGiven.forEach(function (r) { ev.push({ t: r.done_at || r.created_at, text: (r.status === "done" ? "Left a Google review for " : r.status === "skipped" ? "Skipped a review for " : "Asked to review ") + nm(r.to_member_id) }); });
+    gGot.forEach(function (r) { ev.push({ t: r.done_at || r.created_at, text: (r.status === "done" ? "Got a Google review from " : r.status === "skipped" ? nm(r.from_member_id) + " skipped a review" : "Waiting on a review from ") + (r.status === "skipped" ? "" : nm(r.from_member_id)) }); });
+    swSent.forEach(function (s) { ev.push({ t: s.updated_at || s.created_at, text: "Asked " + nm(s.recipient_id) + " for a swap (" + String(s.status || "").replace(/_/g, " ") + ")" }); });
+    swGot.forEach(function (s) { ev.push({ t: s.updated_at || s.created_at, text: nm(s.requester_id) + " asked them for a swap (" + String(s.status || "").replace(/_/g, " ") + ")" }); });
+    ev.sort(function (a, b) { return new Date(b.t) - new Date(a.t); });
+    var lastAct = ev[0] ? ev[0].t : null;
+    function tile(num, label, hint) { return '<div class="mi-tile"><b>' + num + '</b><span>' + label + "</span>" + (hint ? "<em>" + hint + "</em>" : "") + "</div>"; }
+    var regions = (p.regions || []).join(", ");
+    var where = [p.city, p.state ? String(p.state).toUpperCase() : "", country(id)].filter(function (x) { return x && x !== "…"; }).join(" · ");
+    var rec = ev.slice(0, 5).map(function (e) { return "<li><span>" + when(e.t) + "</span>" + esc(e.text) + "</li>"; }).join("");
+    return '<div class="mi">' +
+      '<div class="mi-top"><div><h4>Where</h4><p>' + esc(where || "Not set") + (regions ? "<br><small>Areas: " + esc(regions) + "</small>" : "") + "</p></div>" +
+      '<div><h4>Activity</h4><p>Last seen: <b>' + esc(ago(D.presence[id])) + "</b><br>Last action: <b>" + (lastAct ? esc(when(lastAct)) : "None yet") + '</b></p></div>' +
+      '<div><h4>Joined</h4><p>' + esc(day(p.created_at)) + (p.approved_at ? "<br><small>Approved " + esc(day(p.approved_at)) + "</small>" : "") + "</p></div></div>" +
+      '<div class="mi-tiles">' +
+        tile(n(done(gGiven)), "Reviews given", n(open(gGiven)) ? n(open(gGiven)) + " still to do" : "") +
+        tile(n(done(gGot)), "Reviews received", n(open(gGot)) ? n(open(gGot)) + " waiting" : "") +
+        tile(n(swSent) + n(swGot), "Swap requests", n(swSent) + " sent · " + n(swGot) + " received") +
+        tile(n(vOut) + n(vIn), "Facebook vouches", n(vOut) + " given · " + n(vIn) + " received") +
+        tile(n(fr), "Facebook friends", "") +
+        tile(n(watched), "Tutorials watched", q ? "Promotion queue place " + q.place : "") +
+      "</div>" +
+      '<h4>Recent activity</h4>' + (rec ? '<ul class="mi-list">' + rec + "</ul>" : '<p class="mi-none">No reviews or swaps yet.</p>') +
+      '<p class="mi-foot">Counts cover the latest 500 records. Use the refresh icon for the newest.</p></div>';
+  }
+  document.addEventListener("click", async function (e) {
+    var b = e.target.closest && e.target.closest("[data-mem-toggle]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = b.getAttribute("data-mem-toggle"), tr = b.closest("tr"), next = tr && tr.nextElementSibling;
+    if (next && next.classList.contains("mem-detail")) { next.remove(); b.setAttribute("aria-expanded", "false"); tr.classList.remove("open"); return; }
+    if (!D.loaded && live()) { b.disabled = true; await load(); b.disabled = false; tr = document.querySelector('[data-mem-toggle="' + id + '"]'); tr = tr && tr.closest("tr"); b = tr && tr.querySelector("[data-mem-toggle]"); if (!tr) return; }
+    var cols = tr.children.length, row = document.createElement("tr");
+    row.className = "mem-detail"; row.innerHTML = '<td colspan="' + cols + '">' + (live() ? memberInfo(id) : '<p class="mi-none">Activity is shown for live members only.</p>') + "</td>";
+    tr.parentNode.insertBefore(row, tr.nextSibling); b.setAttribute("aria-expanded", "true"); tr.classList.add("open");
+  }, true);
+
+  root.TC222iAdmin = { country: country, memberInfo: memberInfo, pageHTML: pageHTML, navCount: navCount, when: when, load: load, data: D };
 })(window);
 
 /* v2.2.2 b16 (Vishal approved 22 Nov) QA #42: the "Fictional data" chip only shows in Demo (offline) mode. */
