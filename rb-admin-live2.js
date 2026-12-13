@@ -401,3 +401,26 @@
 
   root.RBAdminLive2 = { afterHydrate: afterHydrate, refresh: refresh, featuresHTML: featuresHTML, loadConvs: loadConvs, loadThread: loadThread };
 })(window);
+
+/* Calm refresh: live updates must not redraw the page while you are typing, scrolling or have a menu open. */
+(function () {
+  var tries = 0, t = setInterval(function () {
+    var A = window.TCAdmin; if (++tries > 120) clearInterval(t);
+    if (!A || !A.paint || A.paint.__calm) return;
+    var orig = A.paint, waiting = false;
+    function busyNow() {
+      var a = document.activeElement, tag = a && a.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (a && a.isContentEditable)) return true;
+      var np = document.getElementById("notifPanel"); if (np && !np.classList.contains("hidden")) return true;
+      return !!document.querySelector("dialog[open], .modal:not(.hidden), .sheet:not(.hidden)");
+    }
+    A.paint = function () {
+      if (busyNow()) { if (!waiting) { waiting = true; setTimeout(function () { waiting = false; A.paint(); }, 4000); } return; }
+      var y = window.scrollY, pg = document.getElementById("page"), py = pg ? pg.scrollTop : 0;
+      var r = orig.apply(this, arguments);
+      window.scrollTo(0, y); var pg2 = document.getElementById("page"); if (pg2) pg2.scrollTop = py;
+      return r;
+    };
+    A.paint.__calm = true;
+  }, 500);
+})();
