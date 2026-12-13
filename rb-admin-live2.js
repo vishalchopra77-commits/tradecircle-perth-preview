@@ -220,7 +220,7 @@
       } else if (!root.confirm("Reactivate " + nameOf(id) + "? They can sign in and use Rate Buddies again.")) return;
       db().rpc("admin_set_member_status_v2", { target: id, new_status: to, reason: reason ? String(reason).trim().slice(0, 280) : null }).then(function (r) {
         if (r.error) return root.alert(r.error.message);
-        refresh();
+        if (root.__rbSoftHydrate) root.__rbSoftHydrate(); else refresh();
       });
       return;
     }
