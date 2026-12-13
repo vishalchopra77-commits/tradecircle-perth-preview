@@ -408,8 +408,8 @@
       var detail = requests.filter(function (r) { return r.status === "pending"; }).map(function (r) {
         return '<article class="panel"><div class="panel-h">' + who(r.first + " " + r.last, r.business) + badge(r.status) + "</div>" +
           "<p class=\"panel-sub\" style=\"margin-bottom:10px\">" + esc(r.bio) + "</p>" +
-          '<table><tbody><tr><td data-label="Trade">' + esc(r.trade) + '</td><td data-label="Areas">' + esc(r.areas) + '</td><td data-label="Phone">' + esc(r.phone) + '</td><td data-label="Submitted">' + esc(r.when) + "</td></tr>" +
-          '<tr><td data-label="ABN">' + (r.abn ? esc(r.abn) + ' <a class="rb-abn-link" href="https://abr.business.gov.au/ABN/View?abn=' + encodeURIComponent(String(r.abn).replace(/\s+/g, "")) + '" target="_blank" rel="noopener">ABN Lookup</a>' : '<span class="panel-sub">No ABN given</span>') + '</td><td data-label="Email">' + esc(r.email || "") + '</td><td data-label="Signed up" colspan="2">' + esc(r.signedUp || r.when) + "</td></tr></tbody></table>" +
+          '<table><tbody><tr><td data-label="Trade">' + esc(r.trade) + '</td><td data-label="Country">' + esc(r.country || "Not given") + (r.state ? " · " + esc(String(r.state).toUpperCase()) : "") + '</td><td data-label="Phone">' + esc(r.phone || "Not given") + '</td><td data-label="Submitted">' + esc(r.when) + "</td></tr>" +
+          '<tr><td data-label="Business">' + esc(r.business || "Not given") + '</td><td data-label="Email">' + esc(r.email || "") + '</td><td data-label="Areas">' + (r.areas ? esc(r.areas) : '<span class="panel-sub">None chosen</span>') + '</td><td data-label="Signed up">' + esc(r.signedUp || r.when) + "</td></tr></tbody></table>" +
           '<div class="row-actions" style="margin-top:12px"><button class="btn btn-ok btn-sm" data-action="approve" data-id="' + r.id + '">' + I.check + "<span>Approve</span></button>" +
           '<button class="btn btn-danger btn-sm" data-action="decline" data-id="' + r.id + '">' + I.x + "<span>Decline</span></button></div></article>";
       }).join("");
