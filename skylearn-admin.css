@@ -1,0 +1,77 @@
+/* Skylearn skin for the Rate Buddies admin (loaded last). Source: skylearn-DESIGN.md */
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Hubot Sans"; src: url("fonts/HubotSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Hubot Sans"; src: url("fonts/HubotSans-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+html:root {
+  --sky: #3B82F6; --sky-bright: #60A5FA; --sky-deep: #1D4ED8; --sky-soft: #DBEAFE;
+  --sun: #FBBF24; --leaf: #22C55E; --leaf-soft: #DCFCE7; --coral-soft: #FEE2E2;
+  --sl-ink: #0F172A; --sl-muted: #475569; --sl-surface: #F8FAFC; --sl-outline: #E2E8F0;
+  --sl-ease: cubic-bezier(.34, 1.56, .64, 1);
+  --sl-display: "Hubot Sans", "Nunito", system-ui, sans-serif; --sl-body: "Atkinson Hyperlegible", "Nunito Sans", Inter, system-ui, sans-serif;
+  --navy: #0F172A; --navy-2: #1E293B; --accent: #3B82F6; --accent-2: #1D4ED8; --accent-ink: #1D4ED8; --accent-soft: #DBEAFE;
+  --bg: #F8FAFC; --card: #fff; --ink: #0F172A; --muted: #475569; --line: #E2E8F0; --danger: #B91C1C; --warn: #92400E;
+  --shadow: 0 8px 24px rgba(15, 23, 42, .06); --shadow-lg: 0 24px 48px rgba(15, 23, 42, .12); --radius: 20px;
+}
+html, body { font-family: var(--sl-body); letter-spacing: .01em; background: var(--bg); color: var(--sl-ink); }
+button, input, select, textarea { font-family: var(--sl-body); }
+h1, h2, h3, h4, .brand strong, .page-head h1, .panel-h h3, .kpi .n { font-family: var(--sl-display); }
+a { color: var(--sky-deep); }
+
+.admin-login { background: linear-gradient(180deg, var(--sky-soft), #fff); }
+.login-card { border-radius: 28px; box-shadow: var(--shadow-lg); border: 1px solid var(--sl-outline); }
+
+.side { background: var(--sl-ink); }
+.nav-btn { font-size: 16px; min-height: 48px; border-radius: 16px; font-weight: 700; }
+.nav-btn.active { background: rgba(59, 130, 246, .28); box-shadow: inset 4px 0 0 var(--sky-bright); }
+.nav-btn .count { background: var(--sun); color: #3A2800; font-size: 13px; min-width: 22px; height: 22px; }
+.nav-group { font-size: 13px; color: #94A3B8; letter-spacing: .06em; }
+.brand span { font-size: 13px; color: #CBD5E1; }
+
+.topbar { border-bottom: 1px solid var(--sl-outline); }
+.top-search { background: var(--sl-surface); border: 1px solid #CBD5E1; border-radius: 12px; }
+.top-search input { font-size: 16px; font-weight: 400; }
+.icon-btn { width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--sl-outline); }
+
+.btn { border-radius: 16px; min-height: 48px; font-size: 16px; font-weight: 700; transition: transform 120ms ease, background-color 240ms var(--sl-ease); }
+.btn:hover { filter: none; transform: none; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--sky); box-shadow: none; }
+.btn-primary:hover { background: var(--sky-deep); }
+.btn-navy { background: var(--sl-ink); }
+.btn-ghost { background: #fff; border: 1px solid #CBD5E1; color: var(--sl-ink); }
+.btn-ghost:hover { background: var(--sky-soft); border-color: var(--sky); }
+.btn-ok { background: var(--leaf-soft); color: #166534; }
+.btn-danger { background: var(--coral-soft); color: #B91C1C; }
+.btn-sm { min-height: 44px; font-size: 15px; padding: 8px 16px; }
+button:focus-visible, a:focus-visible, .btn:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: 2px; }
+
+.field label { font-size: 15px; text-transform: none; letter-spacing: .01em; font-weight: 700; color: var(--sl-ink); }
+.field input, .field select, .field textarea, .search input { min-height: 48px; border: 1px solid #CBD5E1; border-radius: 12px; background: var(--sl-surface); font-size: 16px; padding: 12px 16px; }
+.field input:focus, .field select:focus, .field textarea:focus, .top-search input:focus, .search input:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 4px var(--sky-soft); }
+
+.panel, .chart-card, .sheet, .notif-panel, .profile-block, .kpi { border-radius: 20px; }
+.panel, .chart-card, .profile-block { background: #fff; border: 1px solid var(--sl-outline); box-shadow: none; }
+.sheet, .notif-panel { box-shadow: var(--shadow-lg); border-radius: 28px; }
+.kpi, .kpi-blue, .kpi-navy, .kpi-teal { background: var(--sky-soft); color: var(--sl-ink); box-shadow: none; border: 1px solid #BFDBFE; }
+.kpi-amber { background: #FEF3C7; color: var(--sl-ink); border: 1px solid #FDE68A; box-shadow: none; }
+.kpi-teal { background: var(--leaf-soft); border-color: #BBF7D0; }
+.kpi::after { display: none; }
+.kpi .n { font-size: 36px; letter-spacing: -.02em; }
+.kpi .l { font-size: 16px; opacity: 1; color: var(--sl-muted); }
+.kpi-ico { background: #fff; color: var(--sky-deep); border-radius: 999px; }
+.kpi-trend, .kpi-trend.up { color: #166534; font-size: 14px; }
+.page-head h1 { font-size: 36px; line-height: 1.2; }
+.page-head p, .panel-sub { color: var(--sl-muted); font-size: 16px; }
+
+.pill, .badge, .t-pill, .r-pill, .b-ok, .b-wait, .b-no, .b-info, .b-paid, .chip { border-radius: 999px; font-size: 14px; }
+.b-ok { background: var(--leaf-soft); color: #166534; } .b-wait { background: #FEF3C7; color: #92400E; }
+.b-no { background: var(--coral-soft); color: #B91C1C; } .b-info, .b-paid { background: var(--sky-soft); color: var(--sky-deep); }
+.chip.on, .chip.active { background: var(--sky); color: #fff; border-color: var(--sky); }
+.av { border-radius: 999px; }
+.toggle.on, .admin-toggle.on { background: var(--sky); }
+.goal-bar, .prog-mini { border-radius: 999px; background: var(--sky-soft); }
+.goal-bar > *, .prog-mini > * { background: var(--leaf); border-radius: 999px; transition: width 480ms ease-out; }
+table { font-size: 16px; } th { font-size: 14px; color: var(--sl-muted); } td, th { padding-top: 14px; padding-bottom: 14px; }
+.feed-dot, .bell-dot { background: var(--sky); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .12s !important; animation: none !important; } }
