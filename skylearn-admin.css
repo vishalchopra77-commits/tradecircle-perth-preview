@@ -210,3 +210,14 @@ body { background: radial-gradient(900px 500px at 85% -10%, rgba(168,85,247,.10)
 .kpi .kpi-ico svg { width: 22px; height: 22px; stroke: currentColor !important; fill: none; color: var(--sky-deep) !important; }
 .kpi-amber .kpi-ico svg { color: #B45309 !important; } .kpi-teal .kpi-ico svg { color: #15803D !important; }
 .kpi .kpi-trend svg { stroke: currentColor !important; }
+
+/* beat admin-v213 white-text rule (higher specificity) */
+.kpi[class*="kpi-"] .n, .kpi[class*="kpi-"] .l, .kpi[class*="kpi-"] div:not(.kpi-ico), .kpi[class*="kpi-"] span { color: var(--sl-ink) !important; opacity: 1 !important; }
+.kpi[class*="kpi-"] .l { color: #334155 !important; }
+.kpi[class*="kpi-"] .kpi-trend, .kpi[class*="kpi-"] .kpi-trend * { color: #166534 !important; }
+.kpi[class*="kpi-"] .kpi-ico, .kpi[class*="kpi-"] .kpi-ico * { color: var(--sky-deep) !important; }
+.kpi-amber[class*="kpi-"] .kpi-ico, .kpi-amber[class*="kpi-"] .kpi-ico * { color: #B45309 !important; }
+.kpi-teal[class*="kpi-"] .kpi-ico, .kpi-teal[class*="kpi-"] .kpi-ico * { color: #15803D !important; }
+/* readable table headers and counts */
+.panel thead th, th { color: #64748B !important; }
+.mx-chip b { color: #64748B; } .mx-chip.on b { color: var(--sky-deep); }
