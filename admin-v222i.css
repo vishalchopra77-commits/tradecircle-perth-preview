@@ -121,3 +121,7 @@ body:has(.az-jump) { overflow-x: clip !important; overflow-y: visible !important
 .az-letter { top: 118px; }
 .az-sec { scroll-margin-top: 170px; }
 @media (max-width: 900px) { .az-jump { position: static; } .az-letter { top: 68px; } .az-sec { scroll-margin-top: 80px; } }
+.az-letter { font-size: 28px; line-height: 1.1; padding: 10px 16px; margin: 18px 0 10px; border-radius: 10px; color: #1e293b; }
+.az-letter small { font-size: 15px; font-weight: 700; color: #64748b; }
+.az-sec { scroll-margin-top: 190px; }
+@media (max-width: 900px) { .az-letter { font-size: 26px; padding: 8px 14px; } .az-sec { scroll-margin-top: 84px; } }
