@@ -151,3 +151,45 @@ body { background: var(--bg); }
 .mx-cards .row-actions { justify-content: flex-start; padding-top: 6px; border-top: 1px solid var(--sl-outline); }
 @media (max-width: 1100px) { .mx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mx-view { margin-left: 0; } }
 @media (max-width: 700px) { .mx-stats { gap: 12px; } .mx-n { font-size: 32px; } #pageTitle { font-size: 32px; } .panel { padding: 18px; border-radius: 22px; } .topbar { padding: 12px 16px; } }
+
+/* ===== Members 2026: bento tiles, aurora gradient, glass toolbar, gradient-ring cards ===== */
+html:root { --bg: #F3F6FD; }
+body { background: radial-gradient(900px 500px at 85% -10%, rgba(168,85,247,.10), transparent 60%), radial-gradient(800px 480px at 10% -5%, rgba(59,130,246,.12), transparent 60%), #F3F6FD; background-attachment: fixed; }
+.mx-bento { display: grid; grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: auto auto; gap: 16px; margin: 4px 0 22px; }
+.mx-hero { grid-row: span 2; position: relative; overflow: hidden; border-radius: 32px; padding: 26px 28px; color: #fff; min-height: 300px; display: flex; flex-direction: column;
+  background: radial-gradient(120% 90% at 100% 0%, #A855F7 0%, transparent 55%), radial-gradient(100% 90% at 0% 100%, #22D3EE 0%, transparent 55%), linear-gradient(135deg, #3B82F6, #1D4ED8);
+  box-shadow: 0 24px 48px -20px rgba(29,78,216,.55); }
+.mx-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.18), transparent 40%); pointer-events: none; }
+.mx-hero-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+.mx-pill { background: rgba(255,255,255,.2); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.3); padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.mx-export { background: #fff; color: var(--sky-deep); border: 0; border-radius: 999px; padding: 10px 18px; min-height: 44px; font-weight: 700; cursor: pointer; transition: transform 160ms var(--sl-ease); }
+.mx-export:hover { transform: scale(1.05); }
+.mx-hero-n { font-family: var(--sl-display); font-size: 88px; line-height: 1; font-weight: 800; letter-spacing: -.05em; margin-top: auto; position: relative; z-index: 1; }
+.mx-hero-l { font-size: 20px; font-weight: 600; opacity: .95; position: relative; z-index: 1; }
+.mx-spark { width: 100%; height: 64px; margin-top: 14px; position: relative; z-index: 1; }
+.mx-hero-s { font-size: 14px; opacity: .85; margin-top: 6px; position: relative; z-index: 1; }
+.mx-tile { background: rgba(255,255,255,.78); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.9); border-radius: 28px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 16px 32px -18px rgba(15,23,42,.18); display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+.mx-tile.sun { background: linear-gradient(145deg, #FFF7DB, #FFFFFF 70%); } .mx-tile.coral { background: linear-gradient(145deg, #FFE9E9, #FFFFFF 70%); }
+.mx-tile.berry { background: linear-gradient(145deg, #F3E8FF, #FFFFFF 70%); }
+.mx-ring { flex-direction: row; align-items: center; gap: 16px; background: linear-gradient(145deg, #E3F9EA, #FFFFFF 70%); }
+.mx-ring svg { width: 84px; height: 84px; flex: none; }
+.mx-tile .sl-progress { margin-top: 12px; }
+/* glass toolbar */
+.mx-top { margin-bottom: 4px; }
+.mx-bar { position: sticky; top: 74px; z-index: 5; background: rgba(255,255,255,.72); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid rgba(255,255,255,.9); border-radius: 999px; padding: 8px 10px 8px 8px; box-shadow: 0 10px 30px -16px rgba(15,23,42,.25); align-items: center; }
+.mx-sel { display: flex; align-items: center; gap: 8px; } .mx-sel span { white-space: nowrap; }
+.mx-sel select { border: 0; background: #EEF2F8; }
+.mx-count { padding-left: 14px; }
+/* cards: gradient ring avatars, calm layout */
+.mx-cards tbody { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.mx-cards tbody tr.mem-row { position: relative; border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.85); border-radius: 28px; padding: 22px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 18px 36px -22px rgba(15,23,42,.28); transition: transform 260ms var(--sl-ease), box-shadow 260ms; overflow: hidden; }
+.mx-cards tbody tr.mem-row::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 84px; background: linear-gradient(120deg, #DBEAFE, #F3E8FF 55%, #FEF3C7); opacity: .8; }
+.mx-cards tbody tr.mem-row:hover { transform: translateY(-4px); box-shadow: 0 24px 44px -20px rgba(29,78,216,.35); }
+.mx-cards tbody tr.mem-row td { position: relative; z-index: 1; }
+.mx-cards td[data-label="Member"] { margin-top: 18px; }
+.mx-cards td[data-label="Member"] .av { width: 56px; height: 56px; font-size: 19px; box-shadow: 0 0 0 4px #fff, 0 8px 18px -6px rgba(15,23,42,.35); }
+.mx-cards td[data-label="Status"] { position: absolute !important; right: 18px; top: 16px; }
+.mx-cards td[data-label="Trade"]::before, .mx-cards td[data-label="Areas"]::before { content: none; }
+.mx-cards .row-actions { margin-top: 4px; }
+@media (max-width: 1100px) { .mx-bento { grid-template-columns: 1fr 1fr; } .mx-hero { grid-column: 1 / -1; grid-row: auto; min-height: 240px; } .mx-bar { border-radius: 28px; position: static; } }
+@media (max-width: 600px) { .mx-bento { grid-template-columns: 1fr 1fr; gap: 12px; } .mx-hero-n { font-size: 64px; } .mx-ring { flex-direction: column; align-items: flex-start; } .mx-cards tbody { grid-template-columns: 1fr; } .mx-tile { padding: 16px; border-radius: 22px; } }
