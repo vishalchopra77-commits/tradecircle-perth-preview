@@ -127,3 +127,10 @@ body:has(.az-jump) { overflow-x: clip !important; overflow-y: visible !important
 @media (max-width: 900px) { .az-letter { font-size: 26px; padding: 8px 14px; } .az-sec { scroll-margin-top: 84px; } }
 [data-action="add-trade"] { white-space: nowrap; flex: 0 0 auto; }
 @media (max-width: 900px) { [data-action="add-trade"] { padding-left: 12px; padding-right: 12px; } }
+/* Sidebar: show the whole menu, no sideways scrollbar */
+.side { height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; padding-bottom: 28px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.side::-webkit-scrollbar { width: 6px; height: 0; }
+.side::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 6px; }
+.side > * { flex-shrink: 0; min-width: 0; }
+@media (min-width: 901px) and (max-height: 900px) { .nav-btn { padding-top: 7px; padding-bottom: 7px; } .nav-group { padding-top: 10px; } .brand { padding-bottom: 10px; } }
+@media (min-width: 901px) and (max-height: 720px) { .nav-btn { padding-top: 4px; padding-bottom: 4px; font-size: 13px; } .nav-group { padding-top: 6px; padding-bottom: 3px; } .brand { padding-bottom: 6px; } }
