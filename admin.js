@@ -596,7 +596,7 @@
         "</div>" +
         panel("Members on a plan", "Fictional counts only", "",
           '<table><thead><tr><th>Status</th><th>Members</th><th>Price</th></tr></thead><tbody>' +
-          "<tr><td data-label=\"Status\">Free month</td><td data-label=\"Members\">3</td><td data-label=\"Price\">$0 (first month)</td></tr>" +
+          "<tr><td data-label=\"Status\">Free trial (7 days)</td><td data-label=\"Members\">3</td><td data-label=\"Price\">$0 (7 days)</td></tr>" +
           "<tr><td data-label=\"Status\">Paying</td><td data-label=\"Members\">5</td><td data-label=\"Price\">$18 / month (AUD, incl. GST) after a 7-day free trial</td></tr></tbody></table>");
     }
     if (page === "ai") {
