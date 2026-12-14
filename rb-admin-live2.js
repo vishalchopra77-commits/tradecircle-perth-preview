@@ -184,6 +184,7 @@
     document.querySelectorAll("#page .setting-row .toggle").forEach(function (b, i) { var k = AI_KEYS[i]; if (!k) return; b.setAttribute("data-setting", k); var v = cache.settings[k]; if (typeof v === "boolean") { b.classList.toggle("on", v); b.setAttribute("aria-pressed", v ? "true" : "false"); } });
   }
   function applyPlansUi() {
+    if (document.querySelector("#page [data-rb-plans]")) return;
     var cells = document.querySelectorAll('#page td[data-label="Members"]');
     var approved = (A().members || []).filter(function (m) { return m.status === "active"; }).length;
     if (cells[0]) cells[0].textContent = String(approved);
