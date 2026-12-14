@@ -591,13 +591,13 @@
     }
     if (page === "plans") {
       return '<div class="dash-grid">' +
-        '<section class="panel"><div class="panel-h"><h2>Rate Buddies membership</h2><span class="price-tbc">One plan</span></div><p class="panel-sub">1 month free, then $50 / month (AUD, incl. GST). Members can join, chat, send alerts and take their turn in the promotion queue. Billing goes through the App Store and Google Play.</p></section>' +
+        '<section class="panel"><div class="panel-h"><h2>Rate Buddies membership</h2><span class="price-tbc">One plan</span></div><p class="panel-sub">7 days free, then $18 / month (AUD, incl. GST). Members can join, chat, send alerts and take their turn in the promotion queue. Billing goes through the App Store and Google Play.</p></section>' +
         '<section class="panel"><div class="panel-h"><h2>Queue jumps</h2><span class="price-tbc">Price to be set</span></div><p class="panel-sub">Jumping the promotion queue may be paid later. No payment is collected in this prototype.</p></section>' +
         "</div>" +
         panel("Members on a plan", "Fictional counts only", "",
           '<table><thead><tr><th>Status</th><th>Members</th><th>Price</th></tr></thead><tbody>' +
           "<tr><td data-label=\"Status\">Free month</td><td data-label=\"Members\">3</td><td data-label=\"Price\">$0 (first month)</td></tr>" +
-          "<tr><td data-label=\"Status\">Paying</td><td data-label=\"Members\">5</td><td data-label=\"Price\">$50 / month (AUD, incl. GST)</td></tr></tbody></table>");
+          "<tr><td data-label=\"Status\">Paying</td><td data-label=\"Members\">5</td><td data-label=\"Price\">$18 / month (AUD, incl. GST) after a 7-day free trial</td></tr></tbody></table>");
     }
     if (page === "ai") {
       return panel("AI integrations", "Members can connect their own assistant in the app. This is a prototype — nothing is actually connected.", "",
