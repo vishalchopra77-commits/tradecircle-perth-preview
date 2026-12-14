@@ -117,3 +117,7 @@ tr.mem-detail > td { background: #F8FAFD; padding: 4px 16px 18px 56px !important
 
 .panel:has(.az-jump), .panel:has(.az-jump) .panel-body { overflow: visible !important; }
 body:has(.az-jump) { overflow-x: clip !important; overflow-y: visible !important; }
+.az-jump { top: 68px; }
+.az-letter { top: 118px; }
+.az-sec { scroll-margin-top: 170px; }
+@media (max-width: 900px) { .az-jump { position: static; } .az-letter { top: 68px; } .az-sec { scroll-margin-top: 80px; } }
