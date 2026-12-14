@@ -193,3 +193,8 @@ body { background: radial-gradient(900px 500px at 85% -10%, rgba(168,85,247,.10)
 .mx-cards .row-actions { margin-top: 4px; }
 @media (max-width: 1100px) { .mx-bento { grid-template-columns: 1fr 1fr; } .mx-hero { grid-column: 1 / -1; grid-row: auto; min-height: 240px; } .mx-bar { border-radius: 28px; position: static; } }
 @media (max-width: 600px) { .mx-bento { grid-template-columns: 1fr 1fr; gap: 12px; } .mx-hero-n { font-size: 64px; } .mx-ring { flex-direction: column; align-items: flex-start; } .mx-cards tbody { grid-template-columns: 1fr; } .mx-tile { padding: 16px; border-radius: 22px; } }
+.row-actions { flex-wrap: nowrap; }
+.row-actions .ico-btn.rb-del-member, .row-actions .rb-del-member { background: var(--coral-soft) !important; color: #B91C1C !important; border: 0 !important; width: 40px; height: 40px; }
+.row-actions .ico-btn.no { background: #FEF3C7; color: #92400E; }
+.row-actions .ico-btn.more { background: #EEF2F8; }
+.panel tbody tr.mem-row td[data-label="Joined"] { white-space: nowrap; }
