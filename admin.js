@@ -590,14 +590,44 @@
         "</div>";
     }
     if (page === "plans") {
-      return '<div class="dash-grid">' +
-        '<section class="panel"><div class="panel-h"><h2>Rate Buddies membership</h2><span class="price-tbc">One plan</span></div><p class="panel-sub">7 days free, then $18 / month (AUD, incl. GST). Members can join, chat, send alerts and take their turn in the promotion queue. Billing goes through the App Store and Google Play.</p></section>' +
-        '<section class="panel"><div class="panel-h"><h2>Queue jumps</h2><span class="price-tbc">Price to be set</span></div><p class="panel-sub">Jumping the promotion queue may be paid later. No payment is collected in this prototype.</p></section>' +
-        "</div>" +
-        panel("Members on a plan", "Fictional counts only", "",
+      var pc = (window.RB && RB.client && RB.session && !(RB.isDemo && RB.isDemo())) ? RB.client : null;
+      var head = '<div class="dash-grid">' +
+        '<section class="panel"><div class="panel-h"><h2>Rate Buddies membership</h2><span class="price-tbc">One plan</span></div><p class="panel-sub">7 days free, then $18 / month (AUD, incl. GST). Members can join, chat, send alerts and take their turn in the promotion queue. Billing goes through Stripe.</p></section>' +
+        '<section class="panel"><div class="panel-h"><h2>Queue jumps</h2><span class="price-tbc">Price to be set</span></div><p class="panel-sub">Jumping the promotion queue may be paid later. No payment is collected for this yet.</p></section>' +
+        "</div>";
+      if (!pc) return head + panel("Members on a plan", "Fictional counts only", "",
           '<table><thead><tr><th>Status</th><th>Members</th><th>Price</th></tr></thead><tbody>' +
           "<tr><td data-label=\"Status\">Free trial (7 days)</td><td data-label=\"Members\">3</td><td data-label=\"Price\">$0 (7 days)</td></tr>" +
           "<tr><td data-label=\"Status\">Paying</td><td data-label=\"Members\">5</td><td data-label=\"Price\">$18 / month (AUD, incl. GST) after a 7-day free trial</td></tr></tbody></table>");
+      if (!window.__rbPlans && !window.__rbPlansBusy) {
+        window.__rbPlansBusy = true;
+        Promise.all([
+          pc.from("subscriptions").select("status,cancel_at_period_end"),
+          pc.from("profiles").select("id", { count: "exact", head: true }).eq("status", "approved").is("archived_at", null),
+          fetch("https://gbkammdluulczowcergu.supabase.co/functions/v1/create-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ping: true }) }).then(function (r) { return r.json(); }).catch(function () { return { unreachable: true }; })
+        ]).then(function (x) {
+          window.__rbPlansBusy = false;
+          window.__rbPlans = { subs: x[0].error ? null : (x[0].data || []), err: x[0].error ? x[0].error.message : "", approved: x[1].count || 0, stripe: x[2] || {} };
+          if (page === "plans") paint();
+        });
+      }
+      window.RBPlansReload = function () { window.__rbPlans = null; paint(); };
+      var pl = window.__rbPlans;
+      if (!pl) return head + panel("Members on a plan", "Loading…", "", '<p class="muted">Loading…</p>');
+      if (pl.err) return head + panel("Members on a plan", "", "", '<p class="muted">Could not load: ' + esc(pl.err) + "</p>");
+      var cnt = function (list) { return pl.subs.filter(function (x) { return list.indexOf(x.status) >= 0; }).length; };
+      var trial = cnt(["trialing"]), paying = cnt(["active"]), failed = cnt(["past_due"]), gone = cnt(["canceled", "unpaid", "incomplete_expired"]);
+      var notStarted = Math.max(0, pl.approved - trial - paying - failed);
+      var st = pl.stripe || {}, ok = function (v) { return v ? "<b>set</b>" : "<b>needs key</b>"; };
+      var setup = st.unreachable ? '<p class="muted">Could not check Stripe.</p>' : '<ul style="margin:0 0 4px 18px;padding:0"><li>Stripe secret key: ' + ok(st.stripe_key) + "</li><li>Monthly price (STRIPE_PRICE_ID): " + ok(st.price) + "</li><li>Website address (SITE_URL): " + ok(st.site) + "</li><li>Webhook secret (STRIPE_WEBHOOK_SECRET): " + ok(st.webhook) + "</li></ul>";
+      return head + panel("Stripe billing", st.stripe_key && st.price && st.site && st.webhook ? "Connected. Members can start their free trial on the website." : "Not connected yet. Add the missing secrets in Supabase (Edge Functions, Secrets).", "", setup) +
+        panel("Members on a plan", "Live counts from Stripe", '<button class="btn btn-ghost btn-sm" type="button" onclick="RBPlansReload()">Refresh</button>',
+          '<table data-rb-plans="1"><thead><tr><th>Status</th><th>Members</th><th>Price</th></tr></thead><tbody>' +
+          '<tr><td data-label="Status">Free trial (7 days)</td><td data-label="Members">' + trial + '</td><td data-label="Price">$0 (7 days)</td></tr>' +
+          '<tr><td data-label="Status">Paying</td><td data-label="Members">' + paying + '</td><td data-label="Price">$18 / month (AUD, incl. GST)</td></tr>' +
+          '<tr><td data-label="Status">Payment failed</td><td data-label="Members">' + failed + '</td><td data-label="Price">Needs a new card</td></tr>' +
+          '<tr><td data-label="Status">Cancelled</td><td data-label="Members">' + gone + '</td><td data-label="Price">$0</td></tr>' +
+          '<tr><td data-label="Status">Approved, not started</td><td data-label="Members">' + notStarted + '</td><td data-label="Price">Has not started a trial</td></tr></tbody></table>');
     }
     if (page === "ai") {
       return panel("AI integrations", "Members can connect their own assistant in the app. This is a prototype — nothing is actually connected.", "",
@@ -607,10 +637,10 @@
         '<div class="setting-row"><div><strong>Voice commands</strong><div class="panel-sub">The assistant opens the right screen. The member still taps to confirm friend requests and reviews.</div></div><button class="toggle on" data-action="toggle" type="button" aria-pressed="true"><i></i></button></div>');
     }
     if (page === "broadcast") {
-      return panel("Broadcast a notification", "This is a mock. Nothing is sent to real phones.", "",
+      return panel("Broadcast a notification", (window.RB && RB.client && RB.session && !(RB.isDemo && RB.isDemo())) ? "Sent to every approved member. It shows in their Notifications and, when push is on, as a browser alert." : "This is a demo. Nothing is sent.", "",
         '<div class="field"><label>Title</label><input id="bcTitle" value="" placeholder="e.g. Reminder: meet-up this Thursday"></div>' +
         '<div class="field"><label>Message</label><textarea id="bcBody" rows="4" placeholder="Write the message members will see"></textarea></div>' +
-        '<button class="btn btn-primary btn-sm" data-action="broadcast" style="width:auto">' + I.send + "<span>Send mock broadcast</span></button>");
+        '<button class="btn btn-primary btn-sm" data-action="broadcast" style="width:auto">' + I.send + "<span>Send broadcast</span></button>");
     }
     if (page === "member-detail") {
       var m = members.find(function (x) { return x.id === selectedMem; }) || members[0];
@@ -642,7 +672,7 @@
       if (!wlc) return panel("Waitlist", "People who asked to be told when Rate Buddies opens.", "", '<p class="muted">The waitlist shows real sign-ups on the live admin.</p>');
       if (!window.__rbWL && !window.__rbWLBusy) {
         window.__rbWLBusy = true;
-        wlc.from("waitlist").select("id,first_name,email,trade,created_at").order("created_at", { ascending: false }).then(function (r) { window.__rbWLBusy = false; window.__rbWL = r.error ? { err: r.error.message } : { rows: r.data || [] }; if (page === "waitlist") paint(); });
+        wlc.from("waitlist").select("id,first_name,email,trade,created_at,invited_at").order("created_at", { ascending: false }).then(function (r) { window.__rbWLBusy = false; window.__rbWL = r.error ? { err: r.error.message } : { rows: r.data || [] }; if (page === "waitlist") paint(); });
       }
       var wl = window.__rbWL;
       if (!wl) return panel("Waitlist", "People who asked to be told when Rate Buddies opens.", "", '<p class="muted">Loading…</p>');
@@ -650,14 +680,26 @@
       window.RBWaitlistCsv = function () {
         var rows = (window.__rbWL && window.__rbWL.rows) || [];
         var q2 = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-        var csv = "First name,Email,Trade,Joined\n" + rows.map(function (x) { return [x.first_name, x.email, x.trade, x.created_at].map(q2).join(","); }).join("\n");
+        var csv = "First name,Email,Trade,Joined,Emailed\n" + rows.map(function (x) { return [x.first_name, x.email, x.trade, x.created_at, x.invited_at || ""].map(q2).join(","); }).join("\n");
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "rate-buddies-waitlist.csv"; document.body.appendChild(a); a.click(); a.remove();
       };
       window.RBWaitlistReload = function () { window.__rbWL = null; paint(); };
+      window.RBWaitlistInvite = async function (btn) {
+        var todo = ((window.__rbWL && window.__rbWL.rows) || []).filter(function (x) { return !x.invited_at; }).length;
+        if (!todo) { window.alert("Everyone on the list has already been emailed."); return; }
+        if (!window.confirm("Email " + todo + " " + (todo === 1 ? "person" : "people") + " to say Rate Buddies is open?\n\nEach person is only emailed once.")) return;
+        btn.disabled = true;
+        var r = await RB.client.functions.invoke("send-email", { body: { kind: "waitlist_open" } });
+        btn.disabled = false;
+        var body = r.data;
+        if (r.error && r.error.context && r.error.context.json) { try { body = await r.error.context.json(); } catch (e) {} }
+        if (body && body.sent != null) { try { await RB.client.from("admin_audit").insert({ admin_id: RB.session.user.id, action: "Emailed the waitlist", target: body.sent + " sent" }); } catch (e) {} window.alert("Emailed " + body.sent + (body.remaining ? ". " + body.remaining + " could not be sent, try again." : ".")); window.RBWaitlistReload(); }
+        else window.alert(body && body.code === "not_configured" ? "Email is not switched on yet. Add RESEND_API_KEY, FROM_EMAIL and SITE_URL in Supabase (Edge Functions, Secrets)." : "Could not send: " + ((body && body.error) || (r.error && r.error.message) || "unknown error"));
+      };
       return panel("Waitlist", wl.rows.length + (wl.rows.length === 1 ? " person" : " people") + " waiting for Rate Buddies to open.",
-        '<button class="btn btn-ghost btn-sm" type="button" onclick="RBWaitlistReload()">Refresh</button> <button class="btn btn-primary btn-sm" type="button" onclick="RBWaitlistCsv()">Download CSV</button>',
-        wl.rows.length ? '<table><thead><tr><th>Name</th><th>Email</th><th>Trade</th><th>Joined</th></tr></thead><tbody>' + wl.rows.map(function (x) {
-          return '<tr><td data-label="Name">' + esc(x.first_name) + '</td><td data-label="Email">' + esc(x.email) + '</td><td data-label="Trade">' + esc(x.trade) + '</td><td data-label="Joined">' + esc(String(x.created_at || "").slice(0, 10)) + "</td></tr>";
+        '<button class="btn btn-ghost btn-sm" type="button" onclick="RBWaitlistReload()">Refresh</button> <button class="btn btn-ghost btn-sm" type="button" onclick="RBWaitlistCsv()">Download CSV</button> <button class="btn btn-primary btn-sm" type="button" onclick="RBWaitlistInvite(this)">Email: we’re open</button>',
+        wl.rows.length ? '<table><thead><tr><th>Name</th><th>Email</th><th>Trade</th><th>Joined</th><th>Emailed</th></tr></thead><tbody>' + wl.rows.map(function (x) {
+          return '<tr><td data-label="Name">' + esc(x.first_name) + '</td><td data-label="Email">' + esc(x.email) + '</td><td data-label="Trade">' + esc(x.trade) + '</td><td data-label="Joined">' + esc(String(x.created_at || "").slice(0, 10)) + '</td><td data-label="Emailed">' + (x.invited_at ? esc(String(x.invited_at).slice(0, 10)) : "Not yet") + "</td></tr>";
         }).join("") + "</tbody></table>" : '<p class="muted">Nobody yet. Share the waitlist page to get sign-ups.</p>');
     }
     if (page === "audit") {
@@ -798,8 +840,32 @@
     }
     if (a === "resolve") { flags = flags.filter(function (f) { return f.id !== id; }); paint(); }
     if (a === "broadcast") {
-      audit.unshift({ at: "Just now", who: "Vishal (you)", action: "Sent a mock broadcast" });
-      window.alert("Mock broadcast queued. No real notification was sent.");
+      var bcl = (window.RB && RB.client && RB.session && !(RB.isDemo && RB.isDemo())) ? RB.client : null;
+      if (!bcl) { audit.unshift({ at: "Just now", who: "Vishal (you)", action: "Sent a mock broadcast" }); window.alert("Demo broadcast. Nothing was sent."); }
+      else if (!btn.disabled) {
+        var bt = (document.getElementById("bcTitle") || {}).value || "", bb = (document.getElementById("bcBody") || {}).value || "";
+        bt = bt.trim(); bb = bb.trim();
+        if (!bt) { window.alert("Write a title first."); }
+        else if (bt.length > 80 || bb.length > 200) { window.alert("Keep the title under 80 characters and the message under 200."); }
+        else {
+          btn.disabled = true;
+          bcl.from("profiles").select("id").eq("status", "approved").is("archived_at", null).then(function (pr) {
+            var ids = (pr.data || []).map(function (x) { return x.id; });
+            if (pr.error || !ids.length) { btn.disabled = false; window.alert("No approved members to send to."); return; }
+            if (!window.confirm("Send this to " + ids.length + " approved member" + (ids.length === 1 ? "" : "s") + "?\n\n" + bt + (bb ? "\n" + bb : ""))) { btn.disabled = false; return; }
+            var rows = ids.map(function (id) { return { member_id: id, title: bt, body: bb, kind: "broadcast", payload: { route: "notifications" } }; }), jobs = [];
+            for (var i = 0; i < rows.length; i += 200) jobs.push(bcl.from("notifications").insert(rows.slice(i, i + 200)));
+            Promise.all(jobs).then(function (rs) {
+              btn.disabled = false;
+              var bad = rs.filter(function (x) { return x.error; })[0];
+              if (bad) { window.alert("Not all sent: " + bad.error.message); return; }
+              bcl.from("admin_audit").insert({ admin_id: RB.session.user.id, action: "Sent a broadcast", target: bt + " (" + ids.length + " members)" }).then(function () {});
+              var t1 = document.getElementById("bcTitle"), t2 = document.getElementById("bcBody"); if (t1) t1.value = ""; if (t2) t2.value = "";
+              window.alert("Sent to " + ids.length + " member" + (ids.length === 1 ? "" : "s") + ".");
+            });
+          });
+        }
+      }
     }
     if (a === "move-up" || a === "remove-q") { window.alert("Queue change saved in this prototype only."); }
     if (a === "toggle") { btn.classList.toggle("on"); btn.setAttribute("aria-pressed", btn.classList.contains("on") ? "true" : "false"); }
