@@ -116,3 +116,4 @@ tr.mem-detail > td { background: #F8FAFD; padding: 4px 16px 18px 56px !important
 @media (max-width: 900px) { .az-jump { gap: 2px; } .az-btn { min-width: 26px; height: 32px; } }
 
 .panel:has(.az-jump), .panel:has(.az-jump) .panel-body { overflow: visible !important; }
+body:has(.az-jump) { overflow-x: clip !important; overflow-y: visible !important; }
