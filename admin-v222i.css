@@ -114,3 +114,5 @@ tr.mem-detail > td { background: #F8FAFD; padding: 4px 16px 18px 56px !important
 .az-letter { position: sticky; top: 48px; z-index: 2; margin: 14px 0 8px; padding: 6px 12px; font-size: 15px; font-weight: 800; letter-spacing: .02em; color: #475569; background: #f1f5f9; border-radius: 8px; display: flex; align-items: baseline; gap: 8px; }
 .az-letter small { font-weight: 600; font-size: 12px; color: #94a3b8; }
 @media (max-width: 900px) { .az-jump { gap: 2px; } .az-btn { min-width: 26px; height: 32px; } }
+
+.panel:has(.az-jump), .panel:has(.az-jump) .panel-body { overflow: visible !important; }
