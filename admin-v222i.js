@@ -414,9 +414,9 @@
     var html = '<h3 style="margin:16px 0 6px;font-size:15px">Server keys (Supabase Edge Function secrets)</h3><ul style="margin:0 0 8px 18px;padding:0">' +
       Object.keys(nm).map(function (k) { var s = aiStat[k] || {}; return "<li>" + esc(nm[k]) + ": " + (s.key ? "<b>set</b>" : "<b>needs key</b>") + "</li>"; }).join("") + "</ul>" +
       '<p class="panel-sub">Without a server key, members without their own key see \u201cNeeds an AI key\u201d for free-form questions.</p>' +
-      '<h3 style="margin:16px 0 6px;font-size:15px">Phone push notifications (FCM)</h3>' +
-      "<p class=\"panel-sub\">Firebase: " + esc(pushStat && pushStat.fcm === "ok" ? "connected (" + (pushStat.project || "") + ")" : (pushStat && pushStat.fcm) || "checking") + " \u00b7 Push is <b>" + (pushOn ? "on" : "off") + "</b>. Members\u2019 notification toggles and quiet hours are respected.</p>" +
-      '<button class="btn ' + (pushOn ? "btn-ghost" : "btn-primary") + ' btn-sm" type="button" data-rb-push="' + (pushOn ? "off" : "on") + '" style="width:auto"' + (!pushOn && !(pushStat && pushStat.fcm === "ok") ? " disabled" : "") + ">" + (pushOn ? "Turn push off" : "Turn push on") + "</button>";
+      '<h3 style="margin:16px 0 6px;font-size:15px">Browser push notifications</h3>' +
+      "<p class=\"panel-sub\">Web push: " + esc(pushStat && pushStat.webpush === "ok" ? "ready (keys are created automatically)" : (pushStat && pushStat.fcm) || "checking") + " \u00b7 Push is <b>" + (pushOn ? "on" : "off") + "</b>. Members\u2019 notification toggles and quiet hours are respected.</p>" +
+      '<button class="btn ' + (pushOn ? "btn-ghost" : "btn-primary") + ' btn-sm" type="button" data-rb-push="' + (pushOn ? "off" : "on") + '" style="width:auto"' + (!pushOn && !(pushStat && pushStat.webpush === "ok") ? " disabled" : "") + ">" + (pushOn ? "Turn push off" : "Turn push on") + "</button>";
     if (!box) { panel.insertAdjacentHTML("beforeend", '<div class="rb-ai-status">' + html + "</div>"); }
     else if (box.dataset.h !== html) { box.innerHTML = html; }
     (box || panel.querySelector(".rb-ai-status")).dataset.h = html;
@@ -449,10 +449,10 @@
     var to = b.getAttribute("data-rb-push");
     if (to) {
       var on = to === "on";
-      if (!confirm(on ? "Turn on phone push notifications for all members?" : "Turn off phone push notifications?")) return;
+      if (!confirm(on ? "Turn on browser push notifications for all members?" : "Turn off browser push notifications?")) return;
       var w = await RB.client.from("app_settings").upsert({ key: "push_enabled", value: on, updated_at: new Date().toISOString() });
       if (w.error) { alert("Not saved: " + w.error.message); return; }
-      audit(on ? "Turned phone push on" : "Turned phone push off", ""); pushOn = on;
+      audit(on ? "Turned browser push on" : "Turned browser push off", ""); pushOn = on;
     }
   }, true);
 })();
