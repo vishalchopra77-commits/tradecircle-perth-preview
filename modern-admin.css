@@ -126,3 +126,6 @@ h1, h2, h3, h4 { font-family: "Roboto", sans-serif; color: #0F172A; letter-spaci
 
 @media (max-width: 1100px) { .mx-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .mx-view { margin-left: 0; } }
 @media (max-width: 700px) { .mx-kpis { gap: 10px; } .mx-kpi { padding: 12px; gap: 10px; } .mx-ico { width: 40px; height: 40px; } .mx-kpi .mx-n { font-size: 22px; } #pageTitle { font-size: 22px; } .panel { padding: 14px; } .topbar { padding: 8px 12px; } .mx-welcome { padding: 16px; } .mx-welcome svg { display: none; } .mx-cards tbody { grid-template-columns: 1fr; } }
+.side *, .topbar *, #page *, .sheet *, .login-card *, .notif-panel * { font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.kpi[class*="kpi-"] { display: flex; flex-direction: column; gap: 6px; }
+.kpi[class*="kpi-"] .l { order: -1; margin: 0; }
