@@ -171,6 +171,7 @@
     ["requests", "Profile requests", "requests", "People"],
     ["members", "Members", "members"],
     ["fb-friends", "Facebook friends", "members"],
+    ["waitlist", "Waitlist", "requests"],
     ["regions", "Regions", "regions", "Lists"],
     ["trades", "Trades &amp; businesses", "trades"],
     ["alerts", "Recommendation alerts", "alerts", "Circle"],
@@ -194,6 +195,7 @@
     dashboard: ["Overview", "Dashboard"],
     requests: ["People", "Profile requests"],
     members: ["People", "Members"],
+    waitlist: ["People", "Waitlist"],
     regions: ["Lists", "Regions"],
     trades: ["Lists", "Trades and business types"],
     alerts: ["Circle", "Recommendation alerts"],
@@ -353,7 +355,7 @@
       ["queue", "Queue", "queue"],
       ["more", "More", "menu"]
     ].map(function (it) {
-      var active = it[0] === "more" ? ["regions", "trades", "alerts", "fb-posts", "reports", "chats", "devi", "devi-inbox", "tutorials", "plans", "ai", "broadcast", "settings", "audit"].indexOf(page) >= 0 : page === it[0];
+      var active = it[0] === "more" ? ["waitlist", "regions", "trades", "alerts", "fb-posts", "reports", "chats", "devi", "devi-inbox", "tutorials", "plans", "ai", "broadcast", "settings", "audit"].indexOf(page) >= 0 : page === it[0];
       var count = it[0] === "requests" && pendingCount() ? '<span class="count">' + pendingCount() + "</span>" : "";
       return '<button class="bnav' + (active ? " active" : "") + '" data-page="' + it[0] + '">' + I[it[2]] + "<span>" + it[1] + "</span>" + count + "</button>";
     }).join("");
@@ -634,6 +636,29 @@
         '<div class="setting-row"><div><strong>Paid queue jumps</strong><div class="panel-sub">Price to be set. No payments are collected in this prototype.</div></div><button class="toggle on" data-action="toggle" type="button" aria-pressed="true"><i></i></button></div>' +
         '<div class="setting-row"><div><strong>Daily Google Review cap</strong><div class="panel-sub">At most this many Google Reviews may be left for one business, from the circle, in a Perth calendar day. The default is 3, to reduce the chance of spam flags. The cap resets at midnight, Australia/Perth. The server would enforce this in the real app.</div></div><input id="reviewCap" type="number" min="1" max="20" value="' + reviewCap() + '" style="width:72px;height:40px;border:1px solid var(--line,#d5dde6);border-radius:10px;padding:0 10px;font-weight:800"></div>' +
         badgeTiersAdmin());
+    }
+    if (page === "waitlist") {
+      var wlc = (window.RB && RB.client && RB.session && !(RB.isDemo && RB.isDemo())) ? RB.client : null;
+      if (!wlc) return panel("Waitlist", "People who asked to be told when Rate Buddies opens.", "", '<p class="muted">The waitlist shows real sign-ups on the live admin.</p>');
+      if (!window.__rbWL && !window.__rbWLBusy) {
+        window.__rbWLBusy = true;
+        wlc.from("waitlist").select("id,first_name,email,trade,created_at").order("created_at", { ascending: false }).then(function (r) { window.__rbWLBusy = false; window.__rbWL = r.error ? { err: r.error.message } : { rows: r.data || [] }; if (page === "waitlist") paint(); });
+      }
+      var wl = window.__rbWL;
+      if (!wl) return panel("Waitlist", "People who asked to be told when Rate Buddies opens.", "", '<p class="muted">Loading…</p>');
+      if (wl.err) return panel("Waitlist", "People who asked to be told when Rate Buddies opens.", "", '<p class="muted">Could not load the waitlist: ' + esc(wl.err) + "</p>");
+      window.RBWaitlistCsv = function () {
+        var rows = (window.__rbWL && window.__rbWL.rows) || [];
+        var q2 = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+        var csv = "First name,Email,Trade,Joined\n" + rows.map(function (x) { return [x.first_name, x.email, x.trade, x.created_at].map(q2).join(","); }).join("\n");
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "rate-buddies-waitlist.csv"; document.body.appendChild(a); a.click(); a.remove();
+      };
+      window.RBWaitlistReload = function () { window.__rbWL = null; paint(); };
+      return panel("Waitlist", wl.rows.length + (wl.rows.length === 1 ? " person" : " people") + " waiting for Rate Buddies to open.",
+        '<button class="btn btn-ghost btn-sm" type="button" onclick="RBWaitlistReload()">Refresh</button> <button class="btn btn-primary btn-sm" type="button" onclick="RBWaitlistCsv()">Download CSV</button>',
+        wl.rows.length ? '<table><thead><tr><th>Name</th><th>Email</th><th>Trade</th><th>Joined</th></tr></thead><tbody>' + wl.rows.map(function (x) {
+          return '<tr><td data-label="Name">' + esc(x.first_name) + '</td><td data-label="Email">' + esc(x.email) + '</td><td data-label="Trade">' + esc(x.trade) + '</td><td data-label="Joined">' + esc(String(x.created_at || "").slice(0, 10)) + "</td></tr>";
+        }).join("") + "</tbody></table>" : '<p class="muted">Nobody yet. Share the waitlist page to get sign-ups.</p>');
     }
     if (page === "audit") {
       return panel("Audit log", "A record of admin and system actions. Fictional.", "",
