@@ -125,3 +125,5 @@ body:has(.az-jump) { overflow-x: clip !important; overflow-y: visible !important
 .az-letter small { font-size: 15px; font-weight: 700; color: #64748b; }
 .az-sec { scroll-margin-top: 190px; }
 @media (max-width: 900px) { .az-letter { font-size: 26px; padding: 8px 14px; } .az-sec { scroll-margin-top: 84px; } }
+[data-action="add-trade"] { white-space: nowrap; flex: 0 0 auto; }
+@media (max-width: 900px) { [data-action="add-trade"] { padding-left: 12px; padding-right: 12px; } }
