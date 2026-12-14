@@ -2,9 +2,9 @@
    it reads the rows the admin already draws and keeps every existing button (edit, suspend, delete, expand). */
 (function () {
   "use strict";
-  var st = { status: "all", trade: "", sort: "new", view: "cards" };
+  var st = { status: "all", trade: "", sort: "new", view: "table" };
   var busy = false;
-  try { st.view = localStorage.getItem("rb_mem_view2") || "cards"; } catch (e) {}
+  try { st.view = localStorage.getItem("rb_mem_view3") || "table"; } catch (e) {}
   function txt(el) { return el ? el.textContent.replace(/\s+/g, " ").trim() : ""; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function cell(tr, label) { return tr.querySelector('td[data-label="' + label + '"]'); }
@@ -35,20 +35,10 @@
     var pct = total ? Math.round(intro * 100 / total) : 0;
     var top = document.createElement("div");
     top.className = "mx-top";
-    var wk = []; for (var k = 7; k >= 0; k--) wk.push(all.filter(function (r) { var d = (now - r.i.joined) / 864e5; return r.i.joined && d >= k * 7 && d < (k + 1) * 7; }).length);
-    var mxv = Math.max.apply(null, wk.concat([1])), pts = wk.map(function (v, j) { return (j * 40) + "," + (56 - Math.round(v * 48 / mxv)); }).join(" ");
-    var ring = total ? Math.round(active * 100 / total) : 0;
+    var ICO = {"users": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/></svg>", "check": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M17 11l2 2 4-4\"/></svg>", "pause": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M10 9v6M14 9v6\"/></svg>", "plus": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M19 8v6M16 11h6\"/></svg>"};
+    function kpi(c, ic, n, l) { return '<article class="mx-kpi"><span class="mx-ico ' + c + '">' + ICO[ic] + '</span><div><div class="mx-n">' + n + '</div><p class="mx-l">' + l + '</p></div></article>'; }
     top.innerHTML =
-      '<div class="mx-bento">' +
-      '<article class="mx-hero"><div class="mx-hero-top"><span class="mx-pill">Your circle</span><button type="button" class="mx-export" data-mx-export>Export CSV</button></div>' +
-      '<div class="mx-hero-n">' + total + '</div><div class="mx-hero-l">members and growing</div>' +
-      '<svg class="mx-spark" viewBox="0 0 280 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mxg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><polygon points="0,64 ' + pts + ' 280,64" fill="url(#mxg)"/><polyline points="' + pts + '" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '<div class="mx-hero-s">Sign-ups, last 8 weeks</div></article>' +
-      '<article class="mx-tile mx-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#DCFCE7" stroke-width="4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="#22C55E" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + ring + ' 100" transform="rotate(-90 18 18)"/></svg><div><div class="mx-n">' + active + '</div><div class="mx-l">Active</div><div class="mx-s">' + ring + '% of members</div></div></article>' +
-      '<article class="mx-tile sun"><div class="mx-n">' + fresh + '</div><div class="mx-l">New this month</div><div class="mx-s">Joined in the last 30 days</div></article>' +
-      '<article class="mx-tile coral"><div class="mx-n">' + susp + '</div><div class="mx-l">Suspended</div><div class="mx-s">' + (susp ? "Needs a look" : "All good") + '</div></article>' +
-      '<article class="mx-tile berry"><div class="mx-n">' + pct + '%</div><div class="mx-l">Watched the intro</div><div class="sl-progress"><i style="width:' + pct + '%"></i></div></article>' +
-      "</div>" +
+      '<div class="mx-kpis">' + kpi("", "users", total, "Total members") + kpi("green", "check", active, "Active members") + kpi(susp ? "red" : "amber", "pause", susp, "Suspended") + kpi("cyan", "plus", "+" + fresh, "New this month") + "</div>" +
       '<div class="mx-bar">' +
       '<div class="mx-chips" role="group" aria-label="Filter by status">' +
       ["all|All|" + total, "active|Active|" + active, "suspended|Suspended|" + susp].map(function (c) {
@@ -57,7 +47,7 @@
       '<label class="mx-sel"><span>Trade</span><select id="mxTrade"><option value="">All trades</option>' +
       Object.keys(trades).sort().map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + " (" + trades[t] + ")</option>"; }).join("") + "</select></label>" +
       '<label class="mx-sel"><span>Sort by</span><select id="mxSort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A to Z</option><option value="trade">Trade</option></select></label>' +
-      '<div class="mx-view" role="group" aria-label="View"><button type="button" data-mx-view="table">Table</button><button type="button" data-mx-view="cards">Cards</button></div>' +
+      '<button type="button" class="mx-export" data-mx-export>Export CSV</button><div class="mx-view" role="group" aria-label="View"><button type="button" data-mx-view="table">Table</button><button type="button" data-mx-view="cards">Cards</button></div>' +
       "</div>" +
       '<p class="mx-count" id="mxCount" aria-live="polite"></p>';
     var bar = search.closest(".search");
@@ -111,20 +101,37 @@
   }
   function run() {
     if (busy) return; var page = document.getElementById("page"); if (!page) return;
-    busy = true; try { enhance(page); } catch (e) { if (window.console) console.warn("members-ui", e); } busy = false;
+    busy = true; try { crumb(); welcome(page); enhance(page); } catch (e) { if (window.console) console.warn("members-ui", e); } busy = false;
   }
   document.addEventListener("click", function (e) {
     var page = document.getElementById("page"); if (!page) return;
     if (e.target.closest && e.target.closest("[data-mx-export]")) { exportCsv(page); return; }
     var s = e.target.closest && e.target.closest("[data-mx-status]"), v = e.target.closest && e.target.closest("[data-mx-view]");
     if (s) { st.status = s.getAttribute("data-mx-status"); apply(page); }
-    if (v) { st.view = v.getAttribute("data-mx-view"); try { localStorage.setItem("rb_mem_view2", st.view); } catch (x) {} page.classList.toggle("mx-cards", st.view === "cards"); apply(page); }
+    if (v) { st.view = v.getAttribute("data-mx-view"); try { localStorage.setItem("rb_mem_view3", st.view); } catch (x) {} page.classList.toggle("mx-cards", st.view === "cards"); apply(page); }
   });
   document.addEventListener("change", function (e) {
     var page = document.getElementById("page"); if (!page) return;
     if (e.target.id === "mxTrade") { st.trade = e.target.value; apply(page); }
     if (e.target.id === "mxSort") { st.sort = e.target.value; apply(page); }
   });
+  function crumb() {
+    var t = document.getElementById("pageTitle"); if (!t) return;
+    var nx = t.parentNode.querySelector(".mx-crumb");
+    if (!nx) { nx = document.createElement("div"); nx.className = "mx-crumb"; t.insertAdjacentElement("afterend", nx); }
+    nx.innerHTML = "<span>Home</span><i>/</i><b>" + esc(t.textContent) + "</b>";
+  }
+  function welcome(page) {
+    var t = document.getElementById("pageTitle");
+    if (!t || t.textContent.trim() !== "Dashboard" || page.querySelector(".mx-welcome")) return;
+    var chip = document.querySelector(".admin-chip"), nm = chip ? (chip.getAttribute("title") || "Admin").split(" ")[0] : "Admin";
+    var h = new Date().getHours(), hi = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    var d = new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    var w = document.createElement("section"); w.className = "mx-welcome";
+    w.innerHTML = "<div><small>" + hi + ",</small><h2>" + esc(nm) + "!</h2><p>" + d + " · Here is what is happening in the circle today.</p></div>" +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+    page.insertBefore(w, page.firstChild);
+  }
   function start() {
     var page = document.getElementById("page"); if (!page) return;
     new MutationObserver(function () { if (!busy) { page.classList.remove("mx-cards"); run(); } }).observe(page, { childList: true, subtree: false });
