@@ -460,16 +460,19 @@
     }
     if (page === "trades") {
       var groups = (window.TC_BUSINESS_CATEGORIES && TC_BUSINESS_CATEGORIES.groups) || [];
-      var body;
-      if (groups.length) {
-        body = groups.map(function (g) {
-          return '<p class="group-label" style="margin:16px 0 8px">' + esc(g.name) + " · " + g.items.length + '</p><div class="chips">' +
-            g.items.map(function (it) { return '<span class="chip">' + esc(it.name) + "</span>"; }).join("") + "</div>";
+      var seenT = {}, allT = [];
+      function addT(n) { n = String(n || "").trim(); var k = n.toLowerCase(); if (n && !seenT[k]) { seenT[k] = 1; allT.push(n); } }
+      groups.forEach(function (g) { (g.items || []).forEach(function (it) { addT(it.name); }); });
+      (trades || []).forEach(addT);
+      allT.sort(function (x, y) { return x.localeCompare(y, "en", { sensitivity: "base" }); });
+      var byL = {}, letters = [];
+      allT.forEach(function (n) { var L = n.charAt(0).toUpperCase(); if (!/[A-Z]/.test(L)) L = "#"; if (!byL[L]) { byL[L] = []; letters.push(L); } byL[L].push(n); });
+      var body = '<div class="az-jump" role="navigation" aria-label="Jump to letter">' + letters.map(function (L) { var k = (L === "#" ? "num" : L); return '<button type="button" class="az-btn" onclick="var e=document.getElementById(\'az-' + k + '\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})">' + L + "</button>"; }).join("") + "</div>" +
+        letters.map(function (L) {
+          return '<section class="az-sec" id="az-' + (L === "#" ? "num" : L) + '"><h3 class="az-letter">' + L + ' <small>' + byL[L].length + '</small></h3><div class="chips">' +
+            byL[L].map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("") + "</div></section>";
         }).join("");
-      } else {
-        body = '<div class="chips">' + trades.map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("") + "</div>";
-      }
-      return panel("Trades and business types", trades.length + " types from Australian directories (every existing trade, plus shops, salons, cafes and other local businesses)", '<button class="btn btn-primary btn-sm" data-action="add-trade">' + I.plus + "<span>Add a type</span></button>", body);
+      return panel("Trades and business types", allT.length + " types from Australian directories (every existing trade, plus shops, salons, cafes and other local businesses)", '<button class="btn btn-primary btn-sm" data-action="add-trade">' + I.plus + "<span>Add a type</span></button>", body);
     }
     if (page === "alerts") {
       return panel("Recommendation alerts", "Posts the circle was asked to comment on", "",
