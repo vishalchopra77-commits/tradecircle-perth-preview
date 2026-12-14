@@ -8,12 +8,12 @@ html:root {
   --sun: #FBBF24; --leaf: #22C55E; --leaf-soft: #DCFCE7; --coral-soft: #FEE2E2;
   --sl-ink: #0F172A; --sl-muted: #475569; --sl-surface: #F8FAFC; --sl-outline: #E2E8F0;
   --sl-ease: cubic-bezier(.34, 1.56, .64, 1);
-  --sl-display: "Hubot Sans", "Nunito", system-ui, sans-serif; --sl-body: "Atkinson Hyperlegible", "Nunito Sans", Inter, system-ui, sans-serif;
+  --sl-display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; --sl-body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --navy: #0F172A; --navy-2: #1E293B; --accent: #3B82F6; --accent-2: #1D4ED8; --accent-ink: #1D4ED8; --accent-soft: #DBEAFE;
   --bg: #F8FAFC; --card: #fff; --ink: #0F172A; --muted: #475569; --line: #E2E8F0; --danger: #B91C1C; --warn: #92400E;
   --shadow: 0 8px 24px rgba(15, 23, 42, .06); --shadow-lg: 0 24px 48px rgba(15, 23, 42, .12); --radius: 20px;
 }
-html, body { font-family: var(--sl-body); letter-spacing: .01em; background: var(--bg); color: var(--sl-ink); }
+html, body { font-family: var(--sl-body); letter-spacing: 0; background: var(--bg); color: var(--sl-ink); }
 button, input, select, textarea { font-family: var(--sl-body); }
 h1, h2, h3, h4, .brand strong, .page-head h1, .panel-h h3, .kpi .n { font-family: var(--sl-display); }
 a { color: var(--sky-deep); }
