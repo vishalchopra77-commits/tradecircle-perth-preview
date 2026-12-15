@@ -49,3 +49,10 @@ a { color: #0D3F9C; }
 
 /* keep tile labels clear of the corner icon */
 .kpi[class*="kpi-"] .l { padding-right: 52px; }
+
+/* sidebar brand: app icon + name, nothing clipped */
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand .brand-icon { width: 40px; height: 40px; border-radius: 11px; flex: none; display: block; }
+.brand > div { min-width: 0; }
+.brand strong { display: block; color: #fff !important; font-size: 18px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.brand span { display: block; color: rgba(255,255,255,.6) !important; font-size: 12px; white-space: normal; line-height: 1.3; }
