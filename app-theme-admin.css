@@ -70,3 +70,11 @@ a { color: #0D3F9C; }
 .kpis .kpi .kpi-trend { opacity: .92; font-weight: 700; }
 html body .kpis article.kpi.kpi-navy, html body .kpis article.kpi.kpi-navy .n, html body .kpis article.kpi.kpi-navy .l, html body .kpis article.kpi.kpi-navy .kpi-trend { color: #fff !important; }
 html body .kpis article.kpi .n, html body .kpis article.kpi .l, html body .kpis article.kpi .kpi-trend { color: #fff !important; }
+
+/* Profile requests: Approve / Decline are text buttons, not round icon buttons (fixes overlapping labels) */
+.row-actions { flex-wrap: wrap !important; align-items: center; }
+.row-actions .btn.btn-sm { width: auto !important; height: auto !important; min-height: 40px !important; padding: 0 16px !important; border-radius: 999px !important; display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-size: 14px; font-weight: 700; line-height: 1; }
+.row-actions .btn.btn-sm svg { flex: 0 0 auto; width: 18px; height: 18px; }
+.row-actions .btn.btn-sm span { display: inline; position: static; }
+.row-actions .btn.btn-ok { background: #E7F8F1 !important; color: #066B4C !important; }
+.row-actions .btn.btn-danger { background: #FDECEC !important; color: #B91C1C !important; }
